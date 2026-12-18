@@ -39,7 +39,7 @@
   --blur-tip: saturate(190%) blur(28px);
 
   /* Layout Metrics (Symmetric Equal-Width Sidebars) */
-  --sidebar-w: 244px;
+  --sidebar-w: 280px;
   --float-inset: 14px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -48,7 +48,7 @@
      3. Dark Obsidian Darkroom Defaults (Color-Neutral Monochrome)
      ------------------------------------------------------------------------ */
   --stage-bg: #0b0c10;
-  --stage-grid: rgba(255, 255, 255, 0.042);
+  --stage-grid: rgba(255, 255, 255, 0.085);
 
   /* Liquid Glass Surfaces */
   --glass-panel: rgba(18, 19, 24, 0.78);
@@ -114,25 +114,25 @@
    -------------------------------------------------------------------------- */
 :root[data-theme="light"] {
   --stage-bg: #e4e7ef;
-  --stage-grid: rgba(15, 23, 42, 0.055);
+  --stage-grid: rgba(15, 23, 42, 0.11);
 
-  --glass-panel: rgba(250, 251, 253, 0.82);
-  --glass-bubble: rgba(255, 255, 255, 0.94);
-  --glass-card: rgba(255, 255, 255, 0.68);
-  --glass-hover: rgba(15, 23, 42, 0.05);
-  --glass-pill: rgba(15, 23, 42, 0.065);
+  --glass-panel: rgba(248, 249, 252, 0.90);
+  --glass-bubble: rgba(255, 255, 255, 0.97);
+  --glass-card: rgba(255, 255, 255, 0.78);
+  --glass-hover: rgba(15, 23, 42, 0.08);
+  --glass-pill: rgba(15, 23, 42, 0.085);
   --glass-pill-on-bg: #14161c;
   --glass-pill-on-fg: #ffffff;
-  --glass-well: rgba(15, 23, 42, 0.055);
+  --glass-well: rgba(15, 23, 42, 0.075);
 
-  --rim-outer: rgba(15, 23, 42, 0.11);
+  --rim-outer: rgba(15, 23, 42, 0.18);
   --rim-top: rgba(255, 255, 255, 0.96);
-  --rim-card: rgba(15, 23, 42, 0.08);
-  --divider: rgba(15, 23, 42, 0.085);
+  --rim-card: rgba(15, 23, 42, 0.14);
+  --divider: rgba(15, 23, 42, 0.12);
 
   --shadow-panel:
-    0 24px 64px -14px rgba(15, 23, 42, 0.16),
-    0 8px 22px -6px rgba(15, 23, 42, 0.08),
+    0 24px 64px -14px rgba(15, 23, 42, 0.18),
+    0 8px 22px -6px rgba(15, 23, 42, 0.10),
     0 0 0 0.5px var(--rim-outer),
     inset 0 0.5px 0 var(--rim-top);
 
@@ -142,12 +142,12 @@
     inset 0 0.5px 0 var(--rim-top);
 
   --shadow-photo:
-    0 10px 26px -8px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(15, 23, 42, 0.08);
+    0 10px 26px -8px rgba(15, 23, 42, 0.16),
+    0 0 0 0.5px rgba(15, 23, 42, 0.12);
 
-  --ink-1: rgba(15, 18, 26, 0.92);
-  --ink-2: rgba(15, 18, 26, 0.54);
-  --ink-3: rgba(15, 18, 26, 0.34);
+  --ink-1: rgba(15, 18, 26, 0.94);
+  --ink-2: rgba(15, 18, 26, 0.70);
+  --ink-3: rgba(15, 18, 26, 0.45);
 
   --viz-solid: #16181f;
   --viz-empty: rgba(15, 18, 26, 0.06);

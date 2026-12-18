@@ -1,0 +1,7 @@
+target/
+**/target/
+node_modules/
+.DS_Store
+**/.DS_Store
+apps/weare-desktop/src-tauri/gen/
+*.log

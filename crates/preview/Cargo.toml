@@ -1,0 +1,17 @@
+[package]
+name = "lightcraft-preview"
+version.workspace = true
+edition.workspace = true
+description = "LightCraft preview cache: content hashing, memory LRU, disk thumbnail cache, prioritized job pool (L3)"
+
+[lints]
+workspace = true
+
+[dependencies]
+lightcraft-raster = { workspace = true }
+siphasher = { workspace = true }
+craft-image-codecs = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }

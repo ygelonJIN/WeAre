@@ -1,0 +1,32 @@
+[package]
+name = "lightcraft-gpu"
+version.workspace = true
+edition.workspace = true
+description = "LightCraft GPU develop pipeline: wgpu compute (WGSL) twin of the CPU pipeline, which stays the reference (L3)"
+
+[lints]
+workspace = true
+
+[dependencies]
+lightcraft-geom = { workspace = true }
+lightcraft-color = { workspace = true }
+lightcraft-raster = { workspace = true }
+lightcraft-develop = { workspace = true }
+lightcraft-pipeline = { workspace = true }
+log = { workspace = true }
+
+# Native only: Metal / Vulkan / DX12 through wgpu (pure Rust; the drivers are the system's).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = { workspace = true }
+pollster = { workspace = true }
+bytemuck = { workspace = true }
+
+[features]
+default = []
+# `shared_device`, for other crates' tests: only ever turned on from [dev-dependencies] (it overrides
+# the switch that keeps the GPU off, so the app must not have it)
+test-support = []
+
+[dev-dependencies]
+lightcraft-raw = { workspace = true }
+lightcraft-gpu = { workspace = true, features = ["test-support"] }

@@ -42,7 +42,6 @@ html, body {
   box-shadow: var(--shadow-float);
 }
 .cap-left   { left: var(--float-inset); }
-.cap-center { left: 50%; transform: translateX(-50%); }
 .cap-right  { right: var(--float-inset); }
 
 /* Unified Typography & Active State Across ALL Pills, Chips & Buttons */
@@ -166,7 +165,7 @@ html, body {
   outline: 2px solid var(--viz-solid);
   outline-offset: 2px;
 }
-.asset-thumb-box canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.asset-thumb-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
 .asset-edited-dot {
   position: absolute; top: 8px; right: 8px;
   width: 7px; height: 7px; border-radius: 50%;
@@ -247,9 +246,9 @@ html, body {
 
 /* Unified Left Floating Inspector (Collapsed Pill <-> 3-Tier Panel · Drag · Resize W/H) */
 .inspector-dock {
-  position: fixed; top: 64px; left: var(--float-inset); z-index: 30;
+  position: fixed; top: 64px; right: var(--float-inset); z-index: 30;
   width: var(--sidebar-w);
-  display: flex; flex-direction: column; align-items: flex-start;
+  display: flex; flex-direction: column; align-items: flex-end;
 }
 .inspector-dock.collapsed { width: auto !important; }
 
@@ -404,6 +403,7 @@ html, body {
 .param-row { padding: 4px 0 6px; margin-bottom: 2px; }
 .param-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
 .param-label {
+  flex: 1; min-width: 0;
   font-size: 12.5px; font-weight: 500; color: var(--ink-1);
   cursor: help; user-select: none; -webkit-user-select: none;
   display: inline-flex; align-items: baseline; gap: 5px;
@@ -584,19 +584,15 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
   <button class="btn primary" id="libAnchorBtn" type="button">返回编辑 →</button>
 </div>
 
-<!-- TOP-CENTER: Import & Export Unified in One Capsule (Same Neutral Color) -->
-<div class="float-cap cap-center">
+<!-- TOP-RIGHT: Import + Export + Simple Mode + Theme -->
+<div class="float-cap cap-right">
   <button class="btn" id="importBtn" type="button">导入</button>
   <button class="btn" id="exportBtn" type="button">导出</button>
   <input type="file" id="fileInput" accept="image/*" hidden>
-</div>
-
-<!-- TOP-RIGHT: Sun/Moon Theme Icon + Simple Mode -->
-<div class="float-cap cap-right">
-  <button class="btn theme-icon-btn" id="themeBtn" type="button" title="切换深色 / 浅色外观"></button>
   <button class="btn hide" id="simpleModeBtn" type="button">
     <span class="dot"></span><span>傻瓜模式</span>
   </button>
+  <button class="btn theme-icon-btn" id="themeBtn" type="button" title="切换深色 / 浅色外观"></button>
 </div>
 
 <!-- LEVEL 1: LIBRARY SPACE -->
@@ -604,9 +600,11 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
   <div class="lib-inner">
     <div class="lib-toolbar">
       <div class="lib-filters" id="libFilters"></div>
-      <div id="batchStatusBar" class="hide" style="display:inline-flex;align-items:center;gap:6px;">
-        <span class="mono" id="batchCountText" style="font-size:11.5px;color:var(--ink-2);"></span>
-        <button class="btn" id="exitBatchBtn" type="button">完成多选</button>
+      <div style="display:inline-flex;align-items:center;gap:8px;margin-left:auto;">
+        <div id="batchStatusBar" class="hide" style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="mono" id="batchCountText" style="font-size:11.5px;color:var(--ink-2);"></span>
+        </div>
+        <button class="btn" id="toggleBatchBtn" type="button" style="height:29px;padding:0 14px;border:1.5px solid var(--ink-1);color:var(--ink-1);font-weight:600;">多选</button>
       </div>
     </div>
     <div class="asset-grid" id="assetGrid"></div>
@@ -679,19 +677,19 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 <!-- Export Modal -->
 <div class="modal-mask" id="exportModal">
   <div class="modal">
-    <h3>导出作品</h3>
-    <p>原片与当前调色参数将继续保留在素材库中，导出仅生成全新成品文件。</p>
+    <h3>导出</h3>
+    <p>原片与当前调色参数保留在素材库中，导出会生成新的成品文件。</p>
     <div class="preset-list">
-      <button class="preset-item" data-export="social">
-        <div><b>社交平台高清直出</b><span>长边 2048px · sRGB · 画质 92%</span></div>
+      <button class="preset-item" data-export="jpg">
+        <div><b>JPG 图片</b><span>高画质 92% · 体积小，适合分享</span></div>
         <span class="mono">JPG</span>
       </button>
-      <button class="preset-item" data-export="archive">
-        <div><b>无损原图存档</b><span>原始分辨率 · 完整保留细节</span></div>
+      <button class="preset-item" data-export="png">
+        <div><b>PNG 无损图</b><span>原始画质无压缩 · 完整保留细节</span></div>
         <span class="mono">PNG</span>
       </button>
       <button class="preset-item" data-export="lut">
-        <div><b>烘焙导出当前色调配方</b><span>标准 17³ .cube 3D LUT</span></div>
+        <div><b>保存为调色滤镜</b><span>将当前色彩调整保存为标准 .cube 滤镜文件</span></div>
         <span class="mono">.CUBE</span>
       </button>
     </div>
@@ -792,8 +790,8 @@ const app = {
   activeAssetId: "alpine",
   lastEditedId: "alpine",
   activeTool: "color",
-  panelCollapsed: true,    // Default: compact "工具" pill like "← 素材"
-  toolMenuOpen: false,     // Tier-2 dropdown open/closed (detail always stays below)
+  panelCollapsed: false,   // Default: expanded floating tool panel
+  toolMenuOpen: true,      // Default: tool switcher list open
   filterFmt: "all", filterMinMp: "", filterMaxMp: "", filterTime: "all",
   batchMode: false, selectedIds: new Set(),
   clipboardRecipe: null,
@@ -1137,6 +1135,9 @@ function renderLibraryFilters() {
 function renderAssetGrid() {
   const batchBar = document.getElementById("batchStatusBar");
   batchBar.classList.toggle("hide", !app.batchMode);
+  const toggleBtn = document.getElementById("toggleBatchBtn");
+  toggleBtn.classList.toggle("primary", app.batchMode);
+  toggleBtn.textContent = app.batchMode ? "完成多选" : "多选";
   document.getElementById("batchCountText").textContent = `已选 ${app.selectedIds.size} 项（右键批量操作）`;
 
   const grid = document.getElementById("assetGrid");
@@ -1160,20 +1161,27 @@ function renderAssetGrid() {
       </div>
       <div class="asset-meta">
         <span class="asset-name">${asset.name}</span>
-        <span class="asset-sub">${asset.fmt} · ${asset.mp}MP · ${asset.timeLabel}</span>
+        <span class="asset-sub">${asset.fmt} · ${asset.timeLabel}</span>
       </div>
     `;
     const tc = tile.querySelector("canvas"), tctx = tc.getContext("2d");
-    if (customImages[asset.id]) tctx.drawImage(customImages[asset.id], 0, 0, 300, 200);
-    else drawProceduralScene(tctx, 300, 200, asset.scene);
+    if (customImages[asset.id]) {
+      const src = customImages[asset.id];
+      tc.width = src.width;
+      tc.height = src.height;
+      tctx.drawImage(src, 0, 0);
+    } else {
+      drawProceduralScene(tctx, 300, 200, asset.scene);
+    }
 
+    const tw = tc.width, th = tc.height;
     if (isRecipeModified(rec)) {
-      const img = tctx.getImageData(0, 0, 300, 200), d = img.data;
+      const img = tctx.getImageData(0, 0, tw, th), d = img.data;
       const lutObj = LUTS.find(l => l.id === rec.lut);
-      for (let y = 0; y < 200; y++) {
-        for (let x = 0; x < 300; x++) {
-          const i = (y * 300 + x) * 4;
-          const [r, g, b] = applyRecipeToPixel(d[i], d[i+1], d[i+2], x/300, y/200, rec, lutObj);
+      for (let y = 0; y < th; y++) {
+        for (let x = 0; x < tw; x++) {
+          const i = (y * tw + x) * 4;
+          const [r, g, b] = applyRecipeToPixel(d[i], d[i+1], d[i+2], x/tw, y/th, rec, lutObj);
           d[i] = r; d[i+1] = g; d[i+2] = b;
         }
       }
@@ -1255,9 +1263,9 @@ function renderRightInspector() {
   dropdown.innerHTML = "";
   if (app.toolMenuOpen) {
     const list = document.createElement("div"); list.className = "nav-list";
-    TOOLS.forEach(tool => {
+    TOOLS.filter(tool => tool.id !== app.activeTool).forEach(tool => {
       const b = document.createElement("button");
-      b.className = "nav-row" + (app.activeTool === tool.id ? " on" : "");
+      b.className = "nav-row";
       b.innerHTML = `<span>${tool.title}</span><span class="row-ind"></span>`;
       b.addEventListener("click", () => {
         app.activeTool = tool.id;
@@ -1402,7 +1410,11 @@ function renderRightInspector() {
       const b = document.createElement("button");
       b.className = "flat-row" + (rec.frameStyle === v ? " on" : "");
       b.innerHTML = `<span>${txt}</span><span class="row-ind"></span>`;
-      b.addEventListener("click", () => { rec.frameStyle = v; scheduleRender(); renderRightInspector(); });
+      b.addEventListener("click", () => {
+        rec.frameStyle = (rec.frameStyle === v && v !== "none") ? "none" : v;
+        scheduleRender();
+        renderRightInspector();
+      });
       list.appendChild(b);
     });
     body.appendChild(list);
@@ -1490,7 +1502,8 @@ function createParamRow(item) {
     if (e.pointerType === "mouse" || app.simpleMode) return;
     pt = setTimeout(() => { row._tempSimple = true; syncLabel(); showTermBubble(labelEl, item); }, 280);
   });
-  ["pointerup","pointercancel","pointerleave"].forEach(ev => labelEl.addEventListener(ev, () => {
+  ["pointerup","pointercancel","pointerleave"].forEach(ev => labelEl.addEventListener(ev, (e) => {
+    if (e.pointerType === "mouse") return;
     clearTimeout(pt);
     if (row._tempSimple) setTimeout(() => { row._tempSimple = false; syncLabel(); hideTermBubble(); }, 1800);
   }));
@@ -1616,18 +1629,22 @@ function syncTopChrome() {
     anchor.classList.toggle("hide", !last);
   }
   document.getElementById("simpleModeBtn").classList.toggle("hide", !isEditor);
-  document.getElementById("exportBtn").classList.toggle("hide", !isEditor);
+  const expBtn = document.getElementById("exportBtn");
+  if (app.page === "library" && app.batchMode && app.selectedIds.size > 0) {
+    expBtn.textContent = `导出 (${app.selectedIds.size})`;
+  } else {
+    expBtn.textContent = "导出";
+  }
 }
 
 function setPage(page) {
   app.page = page;
   hideTermBubble(); hideContextMenu();
-  setFitView();
   document.getElementById("libraryView").classList.toggle("on", page === "library");
   document.getElementById("editorView").classList.toggle("on", page === "editor");
   syncTopChrome();
   if (page === "library") { renderLibraryFilters(); renderAssetGrid(); }
-  if (page === "editor") { loadActiveAssetToSource(); syncEditor(); }
+  if (page === "editor") { loadActiveAssetToSource(); syncEditor(); requestAnimationFrame(setFitView); }
 }
 
 function openEditorForAsset(id) {
@@ -1679,8 +1696,11 @@ document.getElementById("libAnchorBtn").addEventListener("click", () => {
   else if (app.lastEditedId) openEditorForAsset(app.lastEditedId);
 });
 
-document.getElementById("exitBatchBtn").addEventListener("click", () => {
-  app.batchMode = false; app.selectedIds.clear(); renderAssetGrid();
+document.getElementById("toggleBatchBtn").addEventListener("click", () => {
+  app.batchMode = !app.batchMode;
+  if (!app.batchMode) app.selectedIds.clear();
+  renderAssetGrid();
+  syncTopChrome();
 });
 
 // Unified 3-Tier Left Inspector: Pill <-> Expanded Panel + Drag (>5px) + Direct W/H Resize
@@ -1735,7 +1755,7 @@ function bindDragOrClick(handleEl, onClickFn) {
     e.preventDefault();
     showContextMenu(e.clientX, e.clientY, [
       { label: app.panelCollapsed ? "展开工具面板" : "收起为「工具」", action: onClickFn },
-      { label: "归位到左侧并恢复默认尺寸", action: resetInspectorLayout }
+      { label: "归位到右侧并恢复默认尺寸", action: resetInspectorLayout }
     ]);
   });
 }
@@ -1862,8 +1882,8 @@ modal.querySelectorAll(".preset-item").forEach(btn => {
     modal.classList.remove("on");
     if (kind === "lut") return exportCubeLut();
     const a = document.createElement("a");
-    a.href = canvas.toDataURL(kind === "archive" ? "image/png" : "image/jpeg", 0.92);
-    a.download = `WeAre_${curAsset().name.split(".")[0]}.${kind === "archive" ? "png" : "jpg"}`;
+    a.href = canvas.toDataURL(kind === "png" ? "image/png" : "image/jpeg", 0.92);
+    a.download = `WeAre_${curAsset().name.split(".")[0]}.${kind === "png" ? "png" : "jpg"}`;
     a.click();
     showToast("已导出成品（原片与参数保留）");
   });

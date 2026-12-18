@@ -1,0 +1,355 @@
+//! Issue #99: one process per library.
+
+use std::path::PathBuf;
+
+use crate::lock::{LOCK, OWNER};
+use crate::*;
+
+/// Taken by every test here that holds a lock in this process. On Unix, spawning the child of
+/// [`lock_held_by_another_process_is_released_when_it_dies`] briefly copies this process's file
+/// descriptors, close-on-exec lock files included, until the child's exec closes them. A lock
+/// another test drops in that moment stays held by the copy, so acquiring it again could fail with
+/// "in use".
+static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn serial() -> std::sync::MutexGuard<'static, ()> {
+    SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn temp_dir(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("lc-lock-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+#[test]
+fn second_opener_is_refused_until_the_first_lets_go() {
+    let _serial = serial();
+    let dir = temp_dir("twice");
+    let first = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(first.held());
+    let owner: LockOwner = serde_json::from_slice(&std::fs::read(dir.join(OWNER)).unwrap()).unwrap();
+    assert_eq!((owner.pid, owner.program.as_str()), (std::process::id(), "LightCraft"));
+
+    let e = LibraryLock::acquire(&dir, "lightcraft-cli").unwrap_err();
+    let LockError::InUse(Some(who)) = &e else { panic!("{e:?}") };
+    assert_eq!(who.pid, std::process::id());
+    let msg = e.to_string();
+    assert!(msg.contains("already open in LightCraft") && msg.contains(&format!("process {}", std::process::id())), "{msg}");
+
+    drop(first);
+    assert!(!dir.join(OWNER).exists(), "the owner note goes with the lock");
+    assert!(dir.join(LOCK).exists(), "the lock file itself may stay: only a held lock refuses");
+    let again = LibraryLock::acquire(&dir, "lightcraft-cli").unwrap();
+    assert!(again.held());
+    drop(again);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Files left behind by a crash (lock file + owner note) don't lock anyone out.
+#[test]
+fn leftover_lock_files_are_not_a_lock() {
+    let _serial = serial();
+    let dir = temp_dir("stale");
+    std::fs::write(dir.join(LOCK), b"").unwrap();
+    std::fs::write(dir.join(OWNER), br#"{"pid":999999,"host":"elsewhere","program":"LightCraft","version":"0.2.0","since":1}"#).unwrap();
+    let l = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(l.held());
+    let owner: LockOwner = serde_json::from_slice(&std::fs::read(dir.join(OWNER)).unwrap()).unwrap();
+    assert_eq!(owner.pid, std::process::id(), "the note now names this process");
+    drop(l);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A link planted at the owner note's name (`catalog.lock.owner`) in a library folder someone else
+/// prepared is removed, never written through: the file it points to keeps its bytes, and the note
+/// still lands in the library (as for the catalog's staging files, issue #1502).
+#[cfg(unix)]
+#[test]
+fn a_link_at_the_owner_note_is_never_written_through() {
+    let _serial = serial();
+    let dir = temp_dir("owner-link");
+    let victim = dir.join("victim.txt");
+    std::fs::write(&victim, b"keep").unwrap();
+    std::os::unix::fs::symlink(&victim, dir.join(OWNER)).unwrap();
+    let l = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(l.held());
+    assert_eq!(std::fs::read(&victim).unwrap(), b"keep");
+    assert!(!std::fs::symlink_metadata(dir.join(OWNER)).unwrap().file_type().is_symlink(), "the link was replaced by the note");
+    let owner: LockOwner = serde_json::from_slice(&std::fs::read(dir.join(OWNER)).unwrap()).unwrap();
+    assert_eq!(owner.pid, std::process::id());
+    drop(l);
+    assert_eq!(std::fs::read(&victim).unwrap(), b"keep");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The note is what tells the folder that was locked from every other folder (issue #3240), so no two
+/// locks write the same one, also when one process takes them in the same second. A note written
+/// before it had a value of its own is still read.
+#[test]
+fn every_lock_writes_a_note_of_its_own() {
+    let notes: std::collections::HashSet<Vec<u8>> =
+        (0..2_000).map(|_| serde_json::to_vec_pretty(&LockOwner::this_process("LightCraft")).unwrap()).collect();
+    assert_eq!(notes.len(), 2_000, "one note for each lock");
+    let old: LockOwner = serde_json::from_slice(br#"{"pid":7,"host":"elsewhere","program":"LightCraft","version":"0.2.0","since":1}"#).unwrap();
+    assert!(old.pid == 7 && old.token.is_empty());
+}
+
+/// Two libraries locked by one process in the same second: the folder of the second, put at the
+/// path of the first, doesn't hold the first lock's note, so it isn't taken for the folder that was
+/// locked.
+#[cfg(unix)]
+#[test]
+fn the_folder_of_another_lock_taken_in_the_same_second_is_not_the_folder_that_was_locked() {
+    let _serial = serial();
+    let (first_dir, second_dir) = (temp_dir("same-second-one"), temp_dir("same-second-two"));
+    let first = LibraryLock::acquire(&first_dir, "LightCraft").unwrap();
+    let second = LibraryLock::acquire(&second_dir, "LightCraft").unwrap();
+    assert_ne!(first.note(), second.note(), "each lock wrote its own note");
+
+    let away = first_dir.with_extension("away");
+    std::fs::rename(&first_dir, &away).unwrap();
+    std::fs::rename(&second_dir, &first_dir).unwrap();
+    let msg = first.folder().unwrap().check().expect_err("another library's folder is at the path now").to_string();
+    assert!(msg.contains("is no longer the folder this library was opened from"), "{msg}");
+    drop(second);
+    drop(first);
+    let _ = std::fs::remove_dir_all(&first_dir);
+    let _ = std::fs::remove_dir_all(&away);
+}
+
+/// Another process holds the lock; when it is killed (a crash), the OS releases it.
+#[test]
+fn lock_held_by_another_process_is_released_when_it_dies() {
+    let _serial = serial();
+    let dir = temp_dir("child");
+    let exe = std::env::current_exe().unwrap();
+    let mut child = std::process::Command::new(exe)
+        .args(["--exact", "tests_lock::lock_holder_child", "--ignored", "--test-threads=1"])
+        .env("LC_LOCK_CHILD_DIR", &dir)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !dir.join("child-locked").exists() {
+        assert!(child.try_wait().unwrap().is_none(), "child exited before locking");
+        assert!(std::time::Instant::now() < deadline, "child never locked");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let e = LibraryLock::acquire(&dir, "LightCraft").unwrap_err();
+    let LockError::InUse(Some(who)) = &e else { panic!("{e:?}") };
+    assert_eq!(who.pid, child.id());
+    assert!(e.to_string().contains("on this computer") || who.host.is_empty(), "{e}");
+
+    child.kill().unwrap(); // SIGKILL: no clean-up runs, like a crash
+    child.wait().unwrap();
+    assert!(dir.join(OWNER).exists(), "the crashed holder's note is left behind");
+    let l = LibraryLock::acquire(&dir, "LightCraft").expect("the OS released the dead process's lock");
+    assert!(l.held());
+    drop(l);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Run by [`lock_held_by_another_process_is_released_when_it_dies`] in a child process: take the
+/// lock, say so, and wait to be killed.
+#[test]
+#[ignore = "helper process for lock_held_by_another_process_is_released_when_it_dies"]
+fn lock_holder_child() {
+    let Some(dir) = std::env::var_os("LC_LOCK_CHILD_DIR") else { return };
+    let _l = LibraryLock::acquire(std::path::Path::new(&dir), "lightcraft-cli").unwrap();
+    std::fs::write(std::path::Path::new(&dir).join("child-locked"), b"").unwrap();
+    std::thread::sleep(std::time::Duration::from_secs(120));
+}
+
+/// Issue #680: a process spawned by any thread holds a copy of every descriptor until it execs
+/// (close-on-exec only closes them then), and `flock` lasts while any copy of the descriptor is
+/// open. Dropping the `LibraryLock` must still free the library, so it releases explicitly rather
+/// than relying on its handle closing. A `try_clone` of the descriptor stands in for the child's
+/// copy: it refers to the same open file description, which is exactly what the child gets.
+#[cfg(unix)]
+#[test]
+fn the_library_is_free_once_dropped_even_if_a_child_holds_a_copy() {
+    let dir = temp_dir("copy");
+    let first = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    let copy = first.descriptor_copy().unwrap();
+    drop(first);
+    let again = LibraryLock::acquire(&dir, "lightcraft-cli").expect("the library is free once its LibraryLock is dropped");
+    assert!(again.held());
+    drop((again, copy));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Issue #680, as it happens in practice: one thread spawns cheap children while another acquires,
+/// drops and re-acquires the lock on its own directory. Every acquire must succeed (before the fix
+/// a few per cent were refused with `InUse(None)`). Bounded: about two seconds of cycles, and on a
+/// slow or loaded machine (the FreeBSD CI VM, where a spawn can take longer than that) until a few
+/// children have been spawned during them, at most a minute.
+#[cfg(unix)]
+#[test]
+fn dropping_the_lock_frees_the_library_while_another_thread_spawns_processes() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::time::{Duration, Instant};
+
+    /// Children spawned while the lock cycles, at least, before the test may stop.
+    const CHILDREN: usize = 5;
+
+    let dir = temp_dir("spawn");
+    let stop = Arc::new(AtomicBool::new(false));
+    let count = Arc::new(AtomicUsize::new(0));
+    let spawner = {
+        let (stop, count) = (Arc::clone(&stop), Arc::clone(&count));
+        std::thread::spawn(move || {
+            while !stop.load(Ordering::Relaxed) {
+                if let Ok(mut c) = std::process::Command::new("true").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn()
+                {
+                    let _ = c.wait();
+                    count.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+            count.load(Ordering::Relaxed)
+        })
+    };
+    let t0 = Instant::now();
+    let enough = |cycles: usize| (cycles >= 200_000 || t0.elapsed() >= Duration::from_secs(2)) && count.load(Ordering::Relaxed) >= CHILDREN;
+    let mut cycles = 0usize;
+    let mut refused = Vec::new();
+    while !enough(cycles) && t0.elapsed() < Duration::from_secs(60) {
+        match LibraryLock::acquire(&dir, "LightCraft") {
+            Ok(l) => assert!(l.held()), // dropped here: the next cycle must get it back
+            Err(e) => refused.push(format!("cycle {cycles}: {e:?}")),
+        }
+        cycles += 1;
+    }
+    stop.store(true, Ordering::Relaxed);
+    let spawned = spawner.join().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(spawned > 0, "the spawning thread never got a child off the ground");
+    assert!(
+        refused.is_empty(),
+        "{} of {cycles} re-acquires refused while {spawned} children were spawned: {:?}",
+        refused.len(),
+        &refused[..refused.len().min(3)]
+    );
+}
+
+/// Issue #2552: a `catalog.lock` planted as a link is never created or locked through. The library
+/// opens unprotected (with a warning), the file the link points to isn't locked, and a dangling
+/// link makes nothing at its target.
+#[cfg(any(unix, windows))]
+#[test]
+fn a_link_at_the_lock_file_is_never_created_or_locked_through() {
+    use crate::safe_file::plant_link as symlink;
+    let _serial = serial();
+    let dir = temp_dir("lock-link");
+    let victim = dir.join("victim.txt");
+    std::fs::write(&victim, b"keep").unwrap();
+    if let Err(e) = symlink(&victim, &dir.join(LOCK)) {
+        lightcraft_testkit::skip!(System, "can't make a file link here: {e}");
+        let _ = std::fs::remove_dir_all(&dir);
+        return;
+    }
+    let l = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(!l.held(), "locked through the link");
+    assert!(l.refused_entry(), "the link isn't named as the reason");
+    assert!(std::fs::File::open(&victim).unwrap().try_lock().is_ok(), "the link's target is locked");
+    drop(l);
+
+    let dangling = temp_dir("lock-dangling");
+    let target = dangling.join("made-through-link");
+    symlink(&target, &dangling.join(LOCK)).unwrap();
+    assert!(!LibraryLock::acquire(&dangling, "LightCraft").unwrap().held());
+    assert!(!target.exists(), "a dangling link's target was created");
+    for d in [&dir, &dangling] {
+        let _ = std::fs::remove_dir_all(d);
+    }
+}
+
+/// Issue #3240: dropping the lock removes the owner note it wrote, and only that one. Another
+/// process that has the folder open (the library on a share that the folder was mounted over)
+/// wrote the note in the folder at the path now; removing it, as dropping the lock did before,
+/// took away the only hint of who holds that library.
+#[cfg(unix)]
+#[test]
+fn dropping_the_lock_keeps_the_owner_note_of_a_folder_that_replaced_the_locked_one() {
+    let _serial = serial();
+    let base = temp_dir("owner-replaced");
+    let dir = base.join("lib");
+    std::fs::create_dir(&dir).unwrap();
+    let lock = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(lock.held());
+    std::fs::rename(&dir, base.join("lib.away")).unwrap();
+    std::fs::create_dir(&dir).unwrap();
+    let theirs = br#"{"pid":999999,"host":"elsewhere","program":"LightCraft","version":"0.2.0","since":1}"#;
+    std::fs::write(dir.join(OWNER), theirs).unwrap();
+    drop(lock);
+    assert_eq!(std::fs::read(dir.join(OWNER)).ok().as_deref(), Some(&theirs[..]), "the note of the folder at the path now is theirs");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+/// A folder that holds this lock's note, byte for byte, is the locked folder whatever its numbers say
+/// ([`OpenedFolder::vouch`]): a copy of the library's folder made while it was open, put where the
+/// locked one was, counts as it. So the note goes from there too, as from the locked folder.
+/// (A note with other bytes is another's, as the test above has it.)
+#[cfg(unix)]
+#[test]
+fn dropping_the_lock_removes_a_copy_of_its_note_from_the_folder_that_holds_it() {
+    let _serial = serial();
+    let base = temp_dir("owner-copied");
+    let dir = base.join("lib");
+    std::fs::create_dir(&dir).unwrap();
+    let lock = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    let note = std::fs::read(dir.join(OWNER)).unwrap();
+    std::fs::rename(&dir, base.join("lib.away")).unwrap();
+    std::fs::create_dir(&dir).unwrap();
+    std::fs::write(dir.join(OWNER), note).unwrap();
+    drop(lock);
+    assert!(!dir.join(OWNER).exists(), "the folder at the path holds exactly this lock's note: it is the locked folder");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+/// The lock vouches for the note it wrote in the record of its folder: that is what recognizes the
+/// folder when a file system numbers it anew (a drive mounted again), and what the library takes
+/// over for its stores.
+#[test]
+fn the_lock_vouches_for_the_note_it_wrote_in_the_record_of_its_folder() {
+    let _serial = serial();
+    let dir = temp_dir("vouch");
+    let lock = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    let written = std::fs::read(dir.join(OWNER)).unwrap();
+    assert_eq!(lock.note(), Some(written.as_slice()), "the bytes in the folder");
+    assert_eq!(lock.folder().and_then(OpenedFolder::note), Some(written.as_slice()), "are what its folder's record vouches for");
+    drop(lock);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// In the locked folder itself, a note another process wrote over this lock's is theirs too (a
+/// share that lost this lock's hold and gave it to another computer): it stays when this lock
+/// is dropped. On every system.
+#[test]
+fn dropping_the_lock_keeps_an_owner_note_another_process_wrote() {
+    let _serial = serial();
+    let dir = temp_dir("owner-theirs");
+    let lock = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(lock.held());
+    let theirs = br#"{"pid":999999,"host":"elsewhere","program":"LightCraft","version":"0.2.0","since":1}"#;
+    std::fs::write(dir.join(OWNER), theirs).unwrap();
+    drop(lock);
+    assert_eq!(std::fs::read(dir.join(OWNER)).ok().as_deref(), Some(&theirs[..]), "a note another process wrote is not ours to remove");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The inverse: the folder is the locked one and the note is as this lock wrote it, so it goes
+/// (the library can be opened by the next program, with no note left naming this one).
+#[test]
+fn dropping_the_lock_removes_its_own_note_from_its_own_folder() {
+    let _serial = serial();
+    let dir = temp_dir("owner-own");
+    let lock = LibraryLock::acquire(&dir, "LightCraft").unwrap();
+    assert!(dir.join(OWNER).is_file());
+    drop(lock);
+    assert!(!dir.join(OWNER).exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}

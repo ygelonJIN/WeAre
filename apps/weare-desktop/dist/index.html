@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WeAre</title>
+<link rel="stylesheet" href="./design-tokens.css">
+<style>
+/* ==========================================================================
+   WeAre · Real-App Prototype (Zero Prototype Gimmicks · Zero Animations)
+   Top-Left: Library / Return · Top-Center: Import + Export · Top-Right: Simple Mode
+   Equal Sidebars (244px) · Desktop Context Menu · Continuous View Zoom
+   ========================================================================== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: transparent !important;
+  color: var(--ink-1);
+  font: var(--text-base)/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.hide { display: none !important; }
+
+/* ==========================================================================
+   TOP 3-POINT FLOATING CAPSULES
+   ========================================================================== */
+.float-cap {
+  position: fixed; top: var(--float-inset); z-index: 40;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 6px;
+  border-radius: var(--r-pill);
+  background: var(--glass-panel);
+  backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  box-shadow: var(--shadow-float);
+}
+.cap-left   { left: var(--float-inset); }
+.cap-right  { right: var(--float-inset); }
+
+/* Unified Typography & Active State Across ALL Pills, Chips & Buttons */
+.btn,
+.chip,
+.ratio-btn {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn {
+  height: 27px; padding: 0 11px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card);
+  background: var(--glass-pill);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: var(--glass-hover); color: var(--ink-1); }
+.btn.icon-only { padding: 0 8px; }
+
+.chip {
+  height: 26px; padding: 0 10px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card);
+  background: var(--glass-pill);
+}
+.chip:hover { background: var(--glass-hover); color: var(--ink-1); }
+
+.ratio-btn {
+  height: 29px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card);
+  background: var(--glass-pill);
+  font-variant-numeric: tabular-nums;
+}
+.ratio-btn:hover { background: var(--glass-hover); color: var(--ink-1); }
+
+/* 100% Identical Active State Everywhere */
+.btn.primary,
+.btn.active-mode,
+.chip.on,
+.ratio-btn.on {
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  border-color: transparent;
+  font-weight: 500;
+}
+.btn-ico {
+  width: 13px; height: 13px; display: block; flex-shrink: 0;
+}
+.head-title-wrap {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); }
+.btn.active-mode .dot { background: var(--glass-pill-on-fg); }
+
+/* ==========================================================================
+   VIEWS
+   ========================================================================== */
+.view { width: 100vw; height: 100vh; height: 100dvh; display: none; position: relative; }
+.view.on { display: block; }
+
+/* ==========================================================================
+   LEVEL 1: LIBRARY (Custom Numeric Size Range + Right-Click Context Menu)
+   ========================================================================== */
+.library-view {
+  overflow-y: auto;
+  padding: 68px 24px 64px;
+  background-color: var(--stage-bg);
+  background-image:
+    linear-gradient(var(--stage-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--stage-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.lib-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.lib-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-surface);
+  background: var(--glass-panel);
+  backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  box-shadow: var(--shadow-panel);
+}
+.lib-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.lib-fgroup { display: inline-flex; align-items: center; gap: 5px; }
+.lib-flabel { font-size: 11px; color: var(--ink-3); margin-right: 2px; }
+
+/* Custom Numeric Size Filter Inputs */
+.size-input {
+  width: 58px; height: 26px; padding: 0 8px;
+  border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card);
+  background: var(--glass-well);
+  color: var(--ink-1);
+  font-family: var(--font-mono); font-size: 11.5px;
+  text-align: center; outline: none;
+}
+.size-input:focus { border-color: var(--ink-2); }
+.size-input::placeholder { color: var(--ink-3); font-family: var(--font-ui); }
+.size-sep { font-size: 11px; color: var(--ink-3); }
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+.asset-tile {
+  position: relative;
+  display: flex; flex-direction: column; gap: 7px;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.asset-thumb-box {
+  position: relative;
+  width: 100%; aspect-ratio: 3 / 2;
+  background: var(--glass-well);
+  border-radius: var(--r-photo);
+  box-shadow: var(--shadow-photo);
+  overflow: hidden;
+}
+.asset-tile.selected .asset-thumb-box {
+  outline: 2px solid var(--viz-solid);
+  outline-offset: 2px;
+}
+.asset-thumb-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.asset-edited-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  display: none;
+}
+.asset-tile.edited .asset-edited-dot { display: block; }
+.asset-check {
+  position: absolute; top: 8px; left: 8px;
+  width: 18px; height: 18px; border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(0, 0, 0, 0.35);
+  display: none; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--glass-pill-on-fg);
+}
+.batch-on .asset-check { display: inline-flex; }
+.asset-tile.selected .asset-check { background: var(--glass-pill-on-bg); border-color: transparent; }
+.asset-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.asset-name { font-size: 12px; font-weight: 500; color: var(--ink-1); }
+.asset-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+
+/* ==========================================================================
+   LEVEL 2: FULL-SCREEN DARKROOM EDITOR (Symmetric 244px Left & Right Panels)
+   ========================================================================== */
+.stage {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  cursor: grab;
+}
+.stage.dragging { cursor: grabbing; }
+
+.canvas-holder {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: center center;
+}
+#photoCanvas {
+  display: block;
+  border-radius: var(--r-photo);
+  box-shadow: var(--shadow-photo);
+  max-width: 100%; max-height: calc(100vh - 140px);
+  width: auto; height: auto;
+  cursor: grab;
+  user-select: none; -webkit-user-select: none;
+}
+.stage.dragging #photoCanvas { cursor: grabbing; }
+
+.crop-grid {
+  position: absolute; inset: 0; pointer-events: none; display: none;
+  border: 0.5px solid rgba(255, 255, 255, 0.55);
+}
+.crop-grid.on { display: block; }
+.crop-grid::before, .crop-grid::after { content: ""; position: absolute; inset: 0; }
+.crop-grid::before {
+  border-left: 0.5px solid rgba(255, 255, 255, 0.35);
+  border-right: 0.5px solid rgba(255, 255, 255, 0.35);
+  left: 33.333%; right: 33.333%;
+}
+.crop-grid::after {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.35);
+  top: 33.333%; bottom: 33.333%;
+}
+
+.compare-tag {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 35; padding: 4px 11px; border-radius: var(--r-pill);
+  background: var(--glass-panel); backdrop-filter: var(--blur-tip);
+  -webkit-backdrop-filter: var(--blur-tip);
+  box-shadow: var(--shadow-float);
+  font-size: 11px; font-weight: 500; color: var(--ink-1);
+  display: none; pointer-events: none;
+}
+.compare-tag.on { display: block; }
+
+/* Unified Left Floating Inspector (Collapsed Pill <-> 3-Tier Panel · Drag · Resize W/H) */
+.inspector-dock {
+  position: fixed; top: 64px; right: var(--float-inset); z-index: 30;
+  width: var(--sidebar-w);
+  display: flex; flex-direction: column; align-items: flex-end;
+}
+.inspector-dock.collapsed { width: auto !important; }
+
+.inspector-pill {
+  display: none;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.inspector-dock.collapsed .inspector-pill { display: inline-flex; }
+.inspector-dock.collapsed .panel { display: none; }
+
+.btn.tool-anchor {
+  height: 37px; padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink-1) 18%, var(--glass-panel));
+  backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  color: var(--ink-1);
+  border: 1.5px solid var(--ink-1);
+  box-shadow: var(--shadow-float);
+  font-size: 12.5px; font-weight: 600;
+  gap: 6px;
+}
+.btn.tool-anchor:hover {
+  background: color-mix(in srgb, var(--ink-1) 26%, var(--glass-panel));
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 78px);
+  border-radius: var(--r-surface);
+  background: var(--glass-panel);
+  backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  box-shadow: var(--shadow-panel);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Tier 1: Top Header Row (Only Collapse <-> Pill & Drag Move) */
+.panel-head {
+  height: 40px; padding: 0 14px;
+  border-bottom: 0.5px solid var(--divider);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.panel-head:hover { background: var(--glass-hover); }
+.inspector-dock.dragging .panel-head,
+.inspector-dock.dragging .inspector-pill { cursor: grabbing; }
+.collapse-ind { font-size: 13px; color: var(--ink-3); line-height: 1; }
+
+/* Tier 2: Active Function Switcher Row (Only Toggle 6-Tool List) */
+.tool-switcher {
+  width: 100%; height: 38px; padding: 0 14px;
+  border: 0; border-bottom: 0.5px solid var(--divider);
+  border-radius: 0;
+  background: transparent; color: var(--ink-1);
+  font-family: var(--font-ui); font-size: 12.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; flex-shrink: 0; text-align: left;
+}
+.tool-switcher:hover { background: var(--glass-hover); }
+.tool-dropdown {
+  display: none;
+  border-bottom: 0.5px solid var(--divider);
+  background: var(--glass-well);
+  flex-shrink: 0;
+}
+.tool-dropdown.on { display: block; }
+
+/* Direct Edge & Corner Resize Handles (Width + Height) */
+.resize-e {
+  position: absolute; top: 8px; right: 0; bottom: 12px; width: 6px;
+  cursor: ew-resize; z-index: 5;
+}
+.resize-s {
+  position: absolute; left: 8px; right: 12px; bottom: 0; height: 6px;
+  cursor: ns-resize; z-index: 5;
+}
+.resize-se {
+  position: absolute; right: 0; bottom: 0; width: 12px; height: 12px;
+  cursor: nwse-resize; z-index: 6;
+}
+
+.theme-icon-btn {
+  width: 27px; padding: 0; justify-content: center;
+}
+.theme-icon-btn svg { width: 14px; height: 14px; display: block; }
+
+.panel-title { font-size: var(--text-sm); font-weight: 600; color: var(--ink-1); white-space: nowrap; }
+.panel-body {
+  flex: 1; overflow-y: auto; padding: 12px 14px 16px;
+  scrollbar-width: thin; scrollbar-color: var(--rim-outer) transparent;
+}
+.panel-body.flush { padding: 0; }
+.panel-foot {
+  padding: 10px 14px 12px; border-top: 0.5px solid var(--divider);
+  display: flex; gap: 6px; flex-shrink: 0;
+}
+.panel-foot .btn { flex: 1; justify-content: center; height: 29px; }
+
+/* Flat Full-Bleed 0px List Rows */
+.nav-list, .flat-list { display: flex; flex-direction: column; }
+.nav-row, .flat-row {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px;
+  border: 0; border-bottom: 0.5px solid var(--divider);
+  border-radius: 0;
+  background: transparent; color: var(--ink-2); text-align: left;
+  font-family: inherit; font-size: 12.5px; font-weight: 500;
+  cursor: pointer;
+}
+.nav-row:last-child, .flat-row:last-child { border-bottom: 0; }
+.nav-row:hover, .flat-row:hover { background: var(--glass-hover); color: var(--ink-1); }
+.nav-row.on, .flat-row.on { background: var(--glass-hover); color: var(--ink-1); font-weight: 600; }
+
+.row-ind { width: 5px; height: 5px; border-radius: 50%; background: transparent; flex-shrink: 0; }
+.nav-row.on .row-ind, .flat-row.on .row-ind { background: var(--viz-solid); }
+.lut-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lut-code { width: 24px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.flat-row.on .lut-code { color: var(--ink-1); }
+
+/* Right Panel Widgets */
+.section-pad { padding: 12px 14px; }
+.filter-label { font-size: 11px; color: var(--ink-3); margin-bottom: 6px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.ratio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+.geo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.geo-actions .btn { justify-content: center; height: 30px; }
+
+.hist-box, .curve-box {
+  border-radius: var(--r-item);
+  background: var(--glass-well);
+  border: 0.5px solid var(--rim-card);
+  padding: 9px 10px 6px; margin-bottom: 12px;
+}
+.hist-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 5px; font-size: 11px; color: var(--ink-3);
+}
+#histCanvas { width: 100%; height: 52px; display: block; }
+#curveCanvas { width: 100%; height: 78px; display: block; }
+
+.group-title {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--ink-3); text-transform: uppercase; margin: 13px 0 6px;
+}
+.group-title:first-of-type { margin-top: 2px; }
+
+.param-row { padding: 4px 0 6px; margin-bottom: 2px; }
+.param-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.param-label {
+  flex: 1; min-width: 0;
+  font-size: 12.5px; font-weight: 500; color: var(--ink-1);
+  cursor: help; user-select: none; -webkit-user-select: none;
+  display: inline-flex; align-items: baseline; gap: 5px;
+}
+.param-label.is-simple { color: var(--term-simple-ink); }
+.param-label .pro-en { font-size: 10px; color: var(--ink-3); font-weight: 400; }
+.param-val {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2);
+  min-width: 34px; text-align: right; cursor: pointer;
+}
+.param-val.changed { color: var(--ink-1); font-weight: 600; }
+
+.param-purpose-inline {
+  font-size: 11px; line-height: 1.4; color: var(--ink-2);
+  margin: -2px 0 6px; display: none;
+}
+.global-simple .param-purpose-inline { display: block; }
+
+/* Speech Bubble Tooltip */
+.term-bubble {
+  position: fixed; z-index: 90; pointer-events: none;
+  max-width: 236px; padding: 9px 12px;
+  border-radius: var(--r-item);
+  background: var(--glass-bubble);
+  backdrop-filter: var(--blur-tip); -webkit-backdrop-filter: var(--blur-tip);
+  box-shadow: var(--shadow-float); color: var(--ink-1); display: none;
+}
+.term-bubble.on { display: block; }
+.term-bubble::after {
+  content: ""; position: absolute; left: -5px; top: 50%;
+  width: 9px; height: 9px; transform: translateY(-50%) rotate(225deg);
+  background: var(--glass-bubble);
+  border-right: 0.5px solid var(--rim-outer); border-top: 0.5px solid var(--rim-outer);
+}
+.term-bubble.on-left::after {
+  left: auto; right: -5px; transform: translateY(-50%) rotate(45deg);
+}
+.term-bubble.above::after {
+  right: auto; left: 18px; top: auto; bottom: -5px; transform: rotate(135deg);
+}
+.term-bubble .tb-title {
+  font-size: 12px; font-weight: 600; color: var(--ink-1); margin-bottom: 3px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.term-bubble .tb-pro { font-size: 10.5px; font-weight: 400; color: var(--ink-3); }
+.term-bubble .tb-body { font-size: 11.5px; line-height: 1.45; color: var(--term-purpose-ink); }
+
+/* Precision Slider */
+.slider-wrap { position: relative; height: 18px; display: flex; align-items: center; }
+.slider-wrap::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 1px; height: 7px; transform: translate(-50%, -50%);
+  background: var(--slider-zero-tick); pointer-events: none;
+}
+.slider-wrap.no-center::before { display: none; }
+input[type="range"].weare-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 3px; border-radius: var(--r-pill);
+  background: var(--slider-track); outline: none; cursor: pointer;
+  margin: 0; position: relative; z-index: 1;
+}
+input[type="range"].weare-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--slider-thumb);
+  box-shadow: 0 1px 4px var(--slider-thumb-ring), 0 0 0 0.5px var(--rim-outer);
+}
+
+/* Bottom Floating Capsule Dock (With Continuous Viewing Zoom) */
+.bottom-dock {
+  position: fixed; bottom: var(--float-inset); left: 50%; transform: translateX(-50%);
+  z-index: 35;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 7px;
+  border-radius: var(--r-pill);
+  background: var(--glass-panel);
+  backdrop-filter: var(--blur-tip); -webkit-backdrop-filter: var(--blur-tip);
+  box-shadow: var(--shadow-float);
+  max-width: calc(100vw - 28px);
+}
+.dock-sep { width: 0.5px; height: 14px; background: var(--divider); flex-shrink: 0; margin: 0 2px; }
+.exif-strip {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 0 4px;
+}
+.exif-strip b { color: var(--ink-1); font-weight: 500; }
+
+/* ==========================================================================
+   DESKTOP RIGHT-CLICK CONTEXT MENU (Liquid Glass · 0px Flat Rows)
+   ========================================================================== */
+.ctx-menu {
+  position: fixed; z-index: 100;
+  min-width: 168px;
+  border-radius: var(--r-item);
+  background: var(--glass-bubble);
+  backdrop-filter: var(--blur-tip); -webkit-backdrop-filter: var(--blur-tip);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  display: none;
+}
+.ctx-menu.on { display: block; }
+.ctx-item {
+  width: 100%; padding: 9px 13px;
+  border: 0; border-bottom: 0.5px solid var(--divider);
+  border-radius: 0;
+  background: transparent; color: var(--ink-1);
+  font-family: var(--font-ui); font-size: 12px; font-weight: 500;
+  text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ctx-item:last-child { border-bottom: 0; }
+.ctx-item:hover { background: var(--glass-hover); }
+.ctx-item.disabled { color: var(--ink-3); pointer-events: none; }
+.ctx-item.danger { color: var(--warn); }
+
+/* Export Modal & Toast */
+.modal-mask {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-mask.on { display: flex; }
+.modal {
+  width: min(430px, 100%); border-radius: var(--r-surface);
+  background: var(--glass-panel); backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  box-shadow: var(--shadow-panel); padding: 18px 20px;
+}
+.modal h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.modal p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
+.preset-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.preset-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: var(--r-item);
+  background: var(--glass-card); border: 0.5px solid var(--rim-card);
+  cursor: pointer; color: var(--ink-1); text-align: left;
+}
+.preset-item:hover { background: var(--glass-hover); border-color: var(--ink-2); }
+.preset-item b { display: block; font-size: 12.5px; font-weight: 600; }
+.preset-item span { font-size: 11px; color: var(--ink-2); }
+
+.toast {
+  position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 95; padding: 7px 14px; border-radius: var(--r-pill);
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  font-size: 12px; font-weight: 500; display: none; pointer-events: none;
+}
+.toast.on { display: block; }
+
+/* ==========================================================================
+   REAL RESPONSIVE MOBILE LAYOUT (<= 820px · Uniform 16px Floating Sheet)
+   ========================================================================== */
+@media (max-width: 820px) {
+  .asset-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .library-view { padding: 66px 12px 48px; }
+  .exif-strip { display: none; }
+  .stage { padding: 0; }
+  .bottom-dock { bottom: 64px; }
+  .inspector-dock {
+    top: auto !important; left: 12px !important; right: 12px !important; bottom: 12px !important;
+    width: auto !important;
+  }
+  .inspector-dock.collapsed { right: auto !important; }
+  .inspector-dock .panel {
+    height: auto !important;
+    max-height: 332px;
+    border-radius: var(--r-surface);
+  }
+  .resize-e, .resize-s, .resize-se { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP-LEFT: Library Anchor / Return to Recent Asset -->
+<div class="float-cap cap-left">
+  <button class="btn primary" id="libAnchorBtn" type="button">返回编辑 →</button>
+</div>
+
+<!-- TOP-RIGHT: Import + Export + Simple Mode + Theme -->
+<div class="float-cap cap-right">
+  <button class="btn" id="importBtn" type="button">导入</button>
+  <button class="btn" id="exportBtn" type="button">导出</button>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <button class="btn hide" id="simpleModeBtn" type="button">
+    <span class="dot"></span><span>傻瓜模式</span>
+  </button>
+  <button class="btn theme-icon-btn" id="themeBtn" type="button" title="切换深色 / 浅色外观"></button>
+</div>
+
+<!-- LEVEL 1: LIBRARY SPACE -->
+<section class="view library-view on" id="libraryView">
+  <div class="lib-inner">
+    <div class="lib-toolbar">
+      <div class="lib-filters" id="libFilters"></div>
+      <div style="display:inline-flex;align-items:center;gap:8px;margin-left:auto;">
+        <div id="batchStatusBar" class="hide" style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="mono" id="batchCountText" style="font-size:11.5px;color:var(--ink-2);"></span>
+        </div>
+        <button class="btn" id="toggleBatchBtn" type="button" style="height:29px;padding:0 14px;border:1.5px solid var(--ink-1);color:var(--ink-1);font-weight:600;">多选</button>
+      </div>
+    </div>
+    <div class="asset-grid" id="assetGrid"></div>
+  </div>
+</section>
+
+<!-- LEVEL 2: DARKROOM EDITOR SPACE -->
+<main class="view" id="editorView">
+  <section class="stage" id="stage">
+    <div class="canvas-holder" id="canvasHolder">
+      <canvas id="photoCanvas" width="1140" height="760"></canvas>
+      <div class="crop-grid" id="cropGrid"></div>
+    </div>
+    <div class="compare-tag" id="compareTag">原图预览</div>
+  </section>
+
+  <!-- Bottom Floating Capsule: Prev/Next + EXIF + Continuous View Zoom + Compare + Reset -->
+  <div class="bottom-dock">
+    <button class="btn icon-only" id="prevPhotoBtn" type="button" title="上一张 (←)">‹</button>
+    <button class="btn icon-only" id="nextPhotoBtn" type="button" title="下一张 (→)">›</button>
+    <div class="exif-strip" id="exifStrip"></div>
+    <span class="dock-sep"></span>
+    <button class="btn icon-only mono" id="zoomOutBtn" type="button" title="缩小观看 (-)">−</button>
+    <button class="btn mono" id="zoomReadoutBtn" type="button" title="点击居中复原">适应</button>
+    <button class="btn icon-only mono" id="zoomInBtn" type="button" title="放大观看 (+)">+</button>
+    <span class="dock-sep"></span>
+    <button class="btn" id="compareBtn" type="button">对比</button>
+    <button class="btn" id="resetBtn" type="button">重置</button>
+  </div>
+
+  <!-- Unified Left Floating Inspector: Collapsed "工具" Pill <-> 3-Tier Panel (工具 / 功能名 / 详细内容) -->
+  <div class="inspector-dock collapsed" id="inspectorDock">
+    <div class="inspector-pill" id="inspectorPill" title="点击展开工具 · 按住拖动">
+      <button class="btn tool-anchor" id="inspectorPillBtn" type="button">
+        <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
+        <span>工具</span>
+      </button>
+    </div>
+    <aside class="panel" id="inspectorPanel">
+      <div class="panel-head" id="inspectorHead" title="点击整行收起回小按钮 · 按住拖动 · 右键归位">
+        <span class="head-title-wrap">
+          <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="currentColor"/></svg>
+          <span class="panel-title">工具</span>
+        </span>
+        <span class="collapse-ind">×</span>
+      </div>
+      <button class="tool-switcher" id="toolSwitcherBtn" type="button" title="点击展开/切换功能">
+        <span id="activeToolTitle">光影与色彩</span>
+        <span class="collapse-ind" id="toolSwitchInd">▾</span>
+      </button>
+      <div class="tool-dropdown" id="toolDropdown"></div>
+      <div class="panel-body" id="rightPanelBody"></div>
+      <div class="panel-foot" id="rightPanelFoot" style="display:none;"></div>
+      <div class="resize-e" id="resizeE" title="拖拽调节宽度"></div>
+      <div class="resize-s" id="resizeS" title="拖拽调节高度"></div>
+      <div class="resize-se" id="resizeSE" title="拖拽调节宽高"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- Floating Speech-Bubble Purpose Tooltip -->
+<div class="term-bubble" id="termBubble" role="tooltip" aria-hidden="true">
+  <div class="tb-title"><span id="tbSimple"></span><span class="tb-pro" id="tbPro"></span></div>
+  <div class="tb-body" id="tbBody"></div>
+</div>
+
+<!-- Desktop Right-Click Context Menu -->
+<div class="ctx-menu" id="ctxMenu" role="menu"></div>
+
+<!-- Export Modal -->
+<div class="modal-mask" id="exportModal">
+  <div class="modal">
+    <h3>导出</h3>
+    <p>原片与当前调色参数保留在素材库中，导出会生成新的成品文件。</p>
+    <div class="preset-list">
+      <button class="preset-item" data-export="jpg">
+        <div><b>JPG 图片</b><span>高画质 92% · 体积小，适合分享</span></div>
+        <span class="mono">JPG</span>
+      </button>
+      <button class="preset-item" data-export="png">
+        <div><b>PNG 无损图</b><span>原始画质无压缩 · 完整保留细节</span></div>
+        <span class="mono">PNG</span>
+      </button>
+      <button class="preset-item" data-export="lut">
+        <div><b>保存为调色滤镜</b><span>将当前色彩调整保存为标准 .cube 滤镜文件</span></div>
+        <span class="mono">.CUBE</span>
+      </button>
+    </div>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn" id="closeModalBtn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. 6 EQUAL TOOLS + PER-ASSET PERSISTENT RECIPES
+   ========================================================================== */
+const TOOLS = [
+  { id: "color",  title: "光影与色彩" },
+  { id: "lut",    title: "风格 · LUT" },
+  { id: "detail", title: "细节与光学" },
+  { id: "mask",   title: "局部蒙版" },
+  { id: "crop",   title: "构图与几何" },
+  { id: "frame",  title: "画框与水印" }
+];
+
+const DEFAULT_RECIPE = () => ({
+  exposure: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, contrast: 0,
+  temp: 0, tint: 0, vibrance: 0,
+  curvePreset: "linear", hslHue: "blue", hslSat: 0, hslLum: 0, gradeTone: "neutral",
+  lut: "neutral", lutStrength: 80,
+  sharpen: 0, dehaze: 0, denoise: 0, grain: 0, vignette: 0,
+  maskType: "none", maskExp: -35, maskTemp: 0,
+  cropRatio: "orig", straighten: 0, rotate90: 0, flipH: false,
+  frameStyle: "none"
+});
+
+const COLOR_GROUPS = [
+  {
+    title: "基础光影 · Light",
+    items: [
+      { id: "exposure",   pro: "曝光",       en: "Exposure",   simple: "整体亮度",   purpose: "画面太暗或太刺眼时，整体拉亮或压暗",           min: -100, max: 100, def: 0 },
+      { id: "highlights", pro: "高光",       en: "Highlights", simple: "救回亮部",   purpose: "天空、灯光或白衣服过曝发白时，把细节拉回来",     min: -100, max: 100, def: 0 },
+      { id: "shadows",    pro: "阴影",       en: "Shadows",    simple: "照亮暗处",   purpose: "背光人脸太黑或暗部看不清时，柔和提亮暗处细节",   min: -100, max: 100, def: 0 },
+      { id: "whites",     pro: "白色色阶",   en: "Whites",     simple: "最亮白点",   purpose: "决定画面最亮处有多通透，拉高更有阳光感",         min: -100, max: 100, def: 0 },
+      { id: "blacks",     pro: "黑色色阶",   en: "Blacks",     simple: "暗部压实",   purpose: "往左拉让暗部更深邃厚重，往右拉呈胶片发灰感",     min: -100, max: 100, def: 0 },
+      { id: "contrast",   pro: "对比度",     en: "Contrast",   simple: "立体反差",   purpose: "消除画面灰蒙蒙的感觉，让明暗更有层次感",         min: -100, max: 100, def: 0 }
+    ]
+  },
+  {
+    title: "色彩氛围 · Color",
+    items: [
+      { id: "temp",       pro: "色温",       en: "Temp",       simple: "冷暖氛围",   purpose: "往右偏暖像夕阳胶片，往左偏冷像清冷阴天",         min: -100, max: 100, def: 0 },
+      { id: "tint",       pro: "色调",       en: "Tint",       simple: "偏绿/偏洋红", purpose: "修正室内灯光发绿或肤色发青的问题",               min: -100, max: 100, def: 0 },
+      { id: "vibrance",   pro: "自然饱和度", en: "Vibrance",   simple: "色彩鲜活度", purpose: "让风景色彩更饱满，同时尽量保住人物肤色不过红",   min: -100, max: 100, def: 0 }
+    ]
+  }
+];
+
+const DETAIL_ITEMS = [
+  { id: "sharpen",  pro: "锐化",   en: "Sharpen",  simple: "清晰轮廓", purpose: "增强建筑、风景或毛发边缘的清晰度，让画面更干脆", min: 0, max: 100, def: 0, noCenter: true },
+  { id: "dehaze",   pro: "去雾",   en: "Dehaze",   simple: "通透去灰", purpose: "驱散远景雾霾与镜头眩光发灰，恢复通透层次",     min: -50, max: 100, def: 0 },
+  { id: "denoise",  pro: "降噪",   en: "Denoise",  simple: "抹平噪点", purpose: "消除夜景高 ISO 拍摄产生的粗糙彩噪与颗粒斑点",   min: 0, max: 100, def: 0, noCenter: true },
+  { id: "grain",    pro: "颗粒",   en: "Grain",    simple: "胶片质感", purpose: "加入自然的模拟胶片银盐颗粒，消除数码塑料感",     min: 0, max: 100, def: 0, noCenter: true },
+  { id: "vignette", pro: "暗角",   en: "Vignette", simple: "四周压暗", purpose: "轻微压暗画面四角，让视线更自然集中在主体上",     min: 0, max: 100, def: 0, noCenter: true }
+];
+
+const LUTS = [
+  { id: "neutral", code: "00", name: "原图 Neutral",       fn: (r,g,b)=>[r,g,b] },
+  { id: "golden",  code: "G4", name: "胶片暖阳 Golden 400", fn: (r,g,b)=>[r*1.08+6, g*1.02+2, b*0.88-4] },
+  { id: "classic", code: "CN", name: "富士负片 Classic Neg",fn: (r,g,b)=>[r*1.04-2, g*0.99+3, b*0.95+5] },
+  { id: "cine",    code: "CT", name: "青橙电影 Cine Teal",  fn: (r,g,b)=>{ const l=(r+g+b)/765; return [r+(l-0.4)*26, g+(0.5-Math.abs(l-0.5))*8, b+(0.55-l)*28]; } },
+  { id: "airy",    code: "AI", name: "日系清透 Airy",       fn: (r,g,b)=>[r*0.94+14, g*0.97+15, b*1.02+18] },
+  { id: "mono",    code: "M4", name: "银盐黑白 Mono 400",   fn: (r,g,b)=>{ const y=0.299*r+0.587*g+0.114*b; const c=(y-128)*1.18+128; return [c,c,c]; } }
+];
+
+let ASSETS = [
+  { id: "alpine", name: "DSC04821.ARW", fmt: "RAW",  mp: 33, time: "today", timeLabel: "今天", cam: "SONY A7M4",  lens: "35mm · f/1.8 · 1/1250s · ISO 100", scene: "alpine" },
+  { id: "night",  name: "L1002914.DNG", fmt: "RAW",  mp: 60, time: "today", timeLabel: "今天", cam: "LEICA Q3",   lens: "28mm · f/1.7 · 1/125s · ISO 800",  scene: "night" },
+  { id: "coast",  name: "DSCF8812.RAF", fmt: "RAW",  mp: 40, time: "week",  timeLabel: "本周", cam: "FUJI X-T5",  lens: "23mm · f/2.0 · 1/2000s · ISO 160", scene: "coast" },
+  { id: "arch",   name: "IMG_3902.HEIF",fmt: "HEIF", mp: 12, time: "month", timeLabel: "本月", cam: "IPHONE 16P", lens: "24mm · f/1.8 · 1/640s · ISO 64",   scene: "arch" },
+  { id: "street", name: "R0001420.JPG", fmt: "JPG",  mp: 24, time: "week",  timeLabel: "本周", cam: "RICOH GR3",  lens: "28mm · f/2.8 · 1/500s · ISO 200",  scene: "street" }
+];
+
+const RATIOS = [
+  { id: "orig", label: "原比例", ratio: null },
+  { id: "1:1",  label: "1:1",    ratio: 1 },
+  { id: "4:3",  label: "4:3",    ratio: 4/3 },
+  { id: "3:2",  label: "3:2",    ratio: 3/2 },
+  { id: "16:9", label: "16:9",   ratio: 16/9 },
+  { id: "4:5",  label: "4:5",    ratio: 4/5 }
+];
+
+const recipes = {};
+ASSETS.forEach(a => { recipes[a.id] = DEFAULT_RECIPE(); });
+const customImages = {};
+
+const app = {
+  page: "editor",
+  activeAssetId: "alpine",
+  lastEditedId: "alpine",
+  activeTool: "color",
+  panelCollapsed: false,   // Default: expanded floating tool panel
+  toolMenuOpen: true,      // Default: tool switcher list open
+  filterFmt: "all", filterMinMp: "", filterMaxMp: "", filterTime: "all",
+  batchMode: false, selectedIds: new Set(),
+  clipboardRecipe: null,
+  simpleMode: false, comparing: false,
+  viewZoom: 1,
+  isFit: true, panX: 0, panY: 0
+};
+
+const isNarrow = () => window.innerWidth <= 820;
+const curRecipe = () => recipes[app.activeAssetId];
+const curAsset = () => ASSETS.find(a => a.id === app.activeAssetId) || ASSETS[0];
+
+function isRecipeModified(r) {
+  const d = DEFAULT_RECIPE();
+  return Object.keys(d).some(k => r[k] !== d[k]);
+}
+
+/* ==========================================================================
+   2. PHOTO & GRADING ENGINE
+   ========================================================================== */
+const canvas = document.getElementById("photoCanvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const offCanvas = document.createElement("canvas");
+const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+const sourceCanvas = document.createElement("canvas");
+const srcCtx = sourceCanvas.getContext("2d");
+
+function drawProceduralScene(targetCtx, w, h, sceneKey) {
+  const c = targetCtx;
+  if (sceneKey === "alpine") {
+    const g = c.createLinearGradient(0, 0, 0, h * 0.62);
+    g.addColorStop(0, "#141d34"); g.addColorStop(0.45, "#3a4d78"); g.addColorStop(0.76, "#c97d5d"); g.addColorStop(1, "#f4c88c");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const sun = c.createRadialGradient(w*0.66, h*0.48, 4, w*0.66, h*0.48, w*0.26);
+    sun.addColorStop(0, "rgba(255,246,224,0.96)"); sun.addColorStop(0.3, "rgba(255,200,130,0.5)"); sun.addColorStop(1, "rgba(255,160,100,0)");
+    c.fillStyle = sun; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#2b3248";
+    c.beginPath(); c.moveTo(0, h*0.62);
+    [[0.14,0.44],[0.28,0.52],[0.42,0.36],[0.56,0.50],[0.72,0.42],[0.88,0.48],[1,0.38]].forEach(([x,y])=>c.lineTo(w*x,h*y));
+    c.lineTo(w, h*0.65); c.lineTo(0, h*0.65); c.closePath(); c.fill();
+    const gl = c.createLinearGradient(0, h*0.64, 0, h);
+    gl.addColorStop(0, "#8f6b64"); gl.addColorStop(0.38, "#2f3952"); gl.addColorStop(1, "#0d111a");
+    c.fillStyle = gl; c.fillRect(0, h*0.64, w, h*0.36);
+  } else if (sceneKey === "night") {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#0b1020"); g.addColorStop(0.6, "#162038"); g.addColorStop(1, "#0e121a");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const n1 = c.createRadialGradient(w*0.3, h*0.42, 4, w*0.3, h*0.42, w*0.24);
+    n1.addColorStop(0, "rgba(255,90,115,0.78)"); n1.addColorStop(1, "rgba(255,90,115,0)");
+    c.fillStyle = n1; c.fillRect(0, 0, w, h);
+    const n2 = c.createRadialGradient(w*0.72, h*0.46, 4, w*0.72, h*0.46, w*0.26);
+    n2.addColorStop(0, "rgba(70,195,235,0.72)"); n2.addColorStop(1, "rgba(70,195,235,0)");
+    c.fillStyle = n2; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#0c0f17";
+    [[0.05,0.28,0.16],[0.24,0.18,0.14],[0.42,0.34,0.15],[0.62,0.22,0.17],[0.82,0.30,0.15]].forEach(([x,y,bw])=>c.fillRect(w*x,h*y,w*bw,h*0.72));
+  } else if (sceneKey === "coast") {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#c8d6df"); g.addColorStop(0.52, "#e8edf0"); g.addColorStop(0.55, "#6b8496"); g.addColorStop(1, "#304352");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  } else if (sceneKey === "street") {
+    const g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#2b2520"); g.addColorStop(0.5, "#6d5a48"); g.addColorStop(1, "#181614");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = "rgba(255,210,145,0.35)";
+    c.beginPath(); c.moveTo(w*0.35, 0); c.lineTo(w*0.65, 0); c.lineTo(w*0.92, h); c.lineTo(w*0.18, h); c.closePath(); c.fill();
+  } else {
+    const g = c.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#d8d4cc"); g.addColorStop(0.5, "#8f98a3"); g.addColorStop(1, "#262b33");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#f2eee6";
+    c.beginPath(); c.moveTo(w*0.2, h); c.lineTo(w*0.52, h*0.18); c.lineTo(w*0.85, h); c.closePath(); c.fill();
+    c.fillStyle = "rgba(20,24,30,0.62)";
+    c.beginPath(); c.moveTo(w*0.52, h*0.18); c.lineTo(w*0.85, h); c.lineTo(w*0.52, h); c.closePath(); c.fill();
+  }
+}
+
+function loadActiveAssetToSource() {
+  const asset = curAsset();
+  if (!asset) return;
+  app.lastEditedId = asset.id;
+  if (customImages[asset.id]) {
+    const img = customImages[asset.id];
+    sourceCanvas.width = img.width; sourceCanvas.height = img.height;
+    srcCtx.drawImage(img, 0, 0);
+  } else {
+    sourceCanvas.width = 1140; sourceCanvas.height = 760;
+    drawProceduralScene(srcCtx, 1140, 760, asset.scene);
+  }
+  document.getElementById("exifStrip").innerHTML = `<b>${asset.cam}</b> · ${asset.lens}`;
+  renderPhoto();
+}
+
+function applyRecipeToPixel(r, g, b, nx, ny, rec, lutObj) {
+  const expMul = Math.pow(2, rec.exposure / 65);
+  r *= expMul; g *= expMul; b *= expMul;
+  r += rec.temp * 0.42 + rec.tint * 0.14;
+  g -= rec.tint * 0.28;
+  b -= rec.temp * 0.42 - rec.tint * 0.14;
+
+  const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (rec.shadows !== 0) { const s = rec.shadows * 0.72 * Math.pow(1 - Math.min(1, Math.max(0, luma)), 2); r += s; g += s; b += s; }
+  if (rec.highlights !== 0) { const hi = rec.highlights * 0.72 * Math.pow(Math.min(1, Math.max(0, luma)), 2); r += hi; g += hi; b += hi; }
+  if (rec.whites !== 0) { const wv = rec.whites * 0.55 * Math.pow(Math.min(1, Math.max(0, luma)), 3); r += wv; g += wv; b += wv; }
+  if (rec.blacks !== 0) { const bv = rec.blacks * 0.55 * Math.pow(1 - Math.min(1, Math.max(0, luma)), 3); r += bv; g += bv; b += bv; }
+
+  let cFac = 1 + rec.contrast / 100 + rec.dehaze / 180;
+  if (rec.curvePreset === "scurve") cFac *= 1.18;
+  if (rec.curvePreset === "matte") { r = Math.max(18, r); g = Math.max(18, g); b = Math.max(18, b); cFac *= 0.92; }
+  if (cFac !== 1) { r = (r - 128) * cFac + 128; g = (g - 128) * cFac + 128; b = (b - 128) * cFac + 128; }
+
+  if (rec.vibrance !== 0) {
+    const avg = (r + g + b) / 3;
+    const sat = (Math.max(r, g, b) - avg) / 255;
+    const amt = (rec.vibrance / 100) * (1 - sat * 0.85);
+    r += (r - avg) * amt; g += (g - avg) * amt; b += (b - avg) * amt;
+  }
+  if (rec.hslSat !== 0 || rec.hslLum !== 0) {
+    let wMask = 0;
+    if (rec.hslHue === "blue" && b > r && b > g) wMask = Math.min(1, (b - Math.max(r, g)) / 90);
+    if (rec.hslHue === "orange" && r > b && g > b * 0.8) wMask = Math.min(1, (r - b) / 100);
+    if (rec.hslHue === "green" && g > r && g > b) wMask = Math.min(1, (g - Math.max(r, b)) / 90);
+    if (wMask > 0) {
+      const avg = (r + g + b) / 3, sAmt = (rec.hslSat / 100) * wMask;
+      r += (r - avg) * sAmt + rec.hslLum * 0.55 * wMask;
+      g += (g - avg) * sAmt + rec.hslLum * 0.55 * wMask;
+      b += (b - avg) * sAmt + rec.hslLum * 0.55 * wMask;
+    }
+  }
+  if (rec.gradeTone === "warm_hi") { r += luma * 14; b -= luma * 10; }
+  if (rec.gradeTone === "cool_sh") { b += (1 - luma) * 18; r -= (1 - luma) * 8; }
+
+  if (rec.maskType !== "none" && nx !== null) {
+    let m = 0;
+    if (rec.maskType === "linear" || rec.maskType === "sky") m = Math.max(0, 1 - ny * 1.9);
+    if (rec.maskType === "radial" || rec.maskType === "subject") {
+      const dx = nx - 0.5, dy = ny - 0.5;
+      m = Math.max(0, 1 - Math.sqrt(dx*dx + dy*dy) * 2.1);
+    }
+    if (m > 0) {
+      const mExp = Math.pow(2, (rec.maskExp * m) / 70);
+      r = r * mExp + rec.maskTemp * 0.35 * m; g *= mExp; b = b * mExp - rec.maskTemp * 0.35 * m;
+    }
+  }
+  if (lutObj && lutObj.id !== "neutral" && rec.lutStrength > 0) {
+    const [lr, lg, lb] = lutObj.fn(r, g, b);
+    const t = rec.lutStrength / 100;
+    r += (lr - r) * t; g += (lg - g) * t; b += (lb - b) * t;
+  }
+  if (rec.vignette > 0 && nx !== null) {
+    const dx = nx - 0.5, dy = ny - 0.5;
+    const v = 1 - Math.max(0, Math.sqrt(dx*dx + dy*dy) - 0.25) * (rec.vignette / 65);
+    r *= v; g *= v; b *= v;
+  }
+  return [
+    r < 0 ? 0 : r > 255 ? 255 : r,
+    g < 0 ? 0 : g > 255 ? 255 : g,
+    b < 0 ? 0 : b > 255 ? 255 : b
+  ];
+}
+
+let rafPending = false;
+function scheduleRender() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; renderPhoto(); });
+}
+
+function renderPhoto() {
+  const rec = curRecipe(), asset = curAsset();
+  const sw = sourceCanvas.width, sh = sourceCanvas.height;
+  const swapped = (Math.abs(rec.rotate90) % 180) === 90;
+  const bw = swapped ? sh : sw, bh = swapped ? sw : sh;
+  const rObj = RATIOS.find(r => r.id === rec.cropRatio);
+  let cw = bw, ch = bh;
+  if (rObj && rObj.ratio) {
+    if (bw / bh > rObj.ratio) cw = Math.round(bh * rObj.ratio);
+    else ch = Math.round(bw / rObj.ratio);
+  }
+
+  offCanvas.width = cw; offCanvas.height = ch;
+  offCtx.save();
+  offCtx.translate(cw / 2, ch / 2);
+  const rad = (rec.rotate90 + rec.straighten) * Math.PI / 180;
+  const sZoom = rec.straighten !== 0 ? 1 + Math.abs(Math.sin(rec.straighten * Math.PI / 180)) * 0.45 : 1;
+  offCtx.scale(rec.flipH ? -sZoom : sZoom, sZoom);
+  offCtx.rotate(rad);
+  offCtx.drawImage(sourceCanvas, -sw / 2, -sh / 2);
+  offCtx.restore();
+
+  const baseImg = offCtx.getImageData(0, 0, cw, ch);
+  let finalImg = baseImg;
+
+  if (!app.comparing) {
+    const src = baseImg.data, out = offCtx.createImageData(cw, ch), dst = out.data;
+    const lutObj = LUTS.find(l => l.id === rec.lut);
+    const grainAmt = rec.grain * 0.48;
+    for (let y = 0; y < ch; y++) {
+      const ny = y / ch, rowOff = y * cw * 4;
+      for (let x = 0; x < cw; x++) {
+        const i = rowOff + x * 4;
+        let [r, g, b] = applyRecipeToPixel(src[i], src[i+1], src[i+2], x / cw, ny, rec, lutObj);
+        if (grainAmt > 0) {
+          const h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          const n = ((h - Math.floor(h)) - 0.5) * grainAmt;
+          r = Math.max(0, Math.min(255, r + n));
+          g = Math.max(0, Math.min(255, g + n));
+          b = Math.max(0, Math.min(255, b + n));
+        }
+        dst[i] = r; dst[i+1] = g; dst[i+2] = b; dst[i+3] = 255;
+      }
+    }
+    if (rec.sharpen > 0) {
+      const k = rec.sharpen / 140, copy = new Uint8ClampedArray(dst), stride = cw * 4;
+      for (let y = 1; y < ch - 1; y++) {
+        for (let x = 1; x < cw - 1; x++) {
+          const i = y * stride + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const v0 = copy[i+c];
+            const blur = (copy[i-4+c] + copy[i+4+c] + copy[i-stride+c] + copy[i+stride+c]) * 0.25;
+            const v = v0 + (v0 - blur) * k * 2.2;
+            dst[i+c] = v < 0 ? 0 : v > 255 ? 255 : v;
+          }
+        }
+      }
+    }
+    finalImg = out;
+  }
+
+  if (rec.frameStyle !== "none" && !app.comparing) {
+    const pad = Math.round(cw * 0.04), bot = Math.round(cw * 0.105);
+    canvas.width = cw + pad * 2; canvas.height = ch + pad + bot;
+    const isDark = rec.frameStyle === "dark";
+    ctx.fillStyle = isDark ? "#111216" : "#f7f7f5";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    offCtx.putImageData(finalImg, 0, 0);
+    ctx.drawImage(offCanvas, pad, pad);
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.88)" : "rgba(18,20,26,0.88)";
+    ctx.font = `600 ${Math.max(13, Math.round(cw * 0.017))}px -apple-system, sans-serif`;
+    ctx.fillText(asset.cam, pad, ch + pad + Math.round(bot * 0.56));
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.48)" : "rgba(18,20,26,0.48)";
+    ctx.font = `400 ${Math.max(11, Math.round(cw * 0.0135))}px ui-monospace, monospace`;
+    ctx.textAlign = "right";
+    ctx.fillText(asset.lens, canvas.width - pad, ch + pad + Math.round(bot * 0.56));
+    ctx.textAlign = "left";
+  } else {
+    canvas.width = cw; canvas.height = ch;
+    ctx.putImageData(finalImg, 0, 0);
+  }
+  drawHistogram(finalImg.data);
+}
+
+function drawHistogram(data) {
+  const hc = document.getElementById("histCanvas");
+  if (!hc) return;
+  const hctx = hc.getContext("2d"), bins = 64;
+  const hr = new Uint32Array(bins), hg = new Uint32Array(bins), hb = new Uint32Array(bins), hl = new Uint32Array(bins);
+  for (let i = 0; i < data.length; i += 24) {
+    const r = data[i], g = data[i+1], b = data[i+2];
+    hr[r >> 2]++; hg[g >> 2]++; hb[b >> 2]++; hl[((0.299*r + 0.587*g + 0.114*b) | 0) >> 2]++;
+  }
+  let maxV = 1;
+  for (let i = 1; i < bins - 1; i++) maxV = Math.max(maxV, hr[i], hg[i], hb[i], hl[i]);
+  const w = hc.width, h = hc.height;
+  hctx.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement);
+  [[hl,"--hist-luma"],[hr,"--hist-r"],[hg,"--hist-g"],[hb,"--hist-b"]].forEach(([arr, tk]) => {
+    hctx.fillStyle = cs.getPropertyValue(tk);
+    hctx.beginPath(); hctx.moveTo(0, h);
+    for (let i = 0; i < bins; i++) hctx.lineTo((i/(bins-1))*w, h - Math.min(1, arr[i]/maxV)*(h-4));
+    hctx.lineTo(w, h); hctx.closePath(); hctx.fill();
+  });
+}
+
+function drawCurvePreview() {
+  const cc = document.getElementById("curveCanvas");
+  if (!cc) return;
+  const c = cc.getContext("2d"), w = cc.width, h = cc.height;
+  c.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement);
+  c.strokeStyle = cs.getPropertyValue("--divider"); c.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(t => {
+    c.beginPath(); c.moveTo(w*t, 0); c.lineTo(w*t, h); c.stroke();
+    c.beginPath(); c.moveTo(0, h*t); c.lineTo(w, h*t); c.stroke();
+  });
+  c.strokeStyle = cs.getPropertyValue("--viz-solid"); c.lineWidth = 1.6;
+  c.beginPath();
+  const mode = curRecipe().curvePreset;
+  if (mode === "linear") { c.moveTo(4, h-4); c.lineTo(w-4, 4); }
+  else if (mode === "scurve") { c.moveTo(4, h-4); c.bezierCurveTo(w*0.32, h-4, w*0.68, 4, w-4, 4); }
+  else { c.moveTo(4, h-16); c.bezierCurveTo(w*0.35, h-14, w*0.65, 10, w-4, 8); }
+  c.stroke();
+}
+
+/* ==========================================================================
+   3. LEVEL 1: LIBRARY (Numeric Size Range Inputs + Right-Click Menu)
+   ========================================================================== */
+function getFilteredAssets() {
+  const minV = app.filterMinMp === "" ? null : Number(app.filterMinMp);
+  const maxV = app.filterMaxMp === "" ? null : Number(app.filterMaxMp);
+  return ASSETS.filter(a => {
+    if (app.filterFmt !== "all" && a.fmt !== app.filterFmt) return false;
+    if (app.filterTime !== "all" && a.time !== app.filterTime) return false;
+    if (minV !== null && !Number.isNaN(minV) && a.mp < minV) return false;
+    if (maxV !== null && !Number.isNaN(maxV) && a.mp > maxV) return false;
+    return true;
+  });
+}
+
+function renderLibraryFilters() {
+  const fMount = document.getElementById("libFilters");
+  fMount.innerHTML = "";
+  const mkGroup = (label, key, opts) => {
+    const g = document.createElement("div"); g.className = "lib-fgroup";
+    g.innerHTML = `<span class="lib-flabel">${label}</span>`;
+    opts.forEach(([val, txt]) => {
+      const b = document.createElement("button");
+      b.className = "chip" + (app[key] === val ? " on" : "");
+      b.textContent = txt;
+      b.addEventListener("click", () => { app[key] = val; renderLibraryFilters(); renderAssetGrid(); });
+      g.appendChild(b);
+    });
+    return g;
+  };
+  fMount.appendChild(mkGroup("格式", "filterFmt", [["all","全部"],["RAW","RAW"],["HEIF","HEIF"],["JPG","JPG"]]));
+
+  // Custom Numeric Min/Max Resolution Filter (MP)
+  const sg = document.createElement("div"); sg.className = "lib-fgroup";
+  sg.innerHTML = `
+    <span class="lib-flabel">尺寸(MP)</span>
+    <input class="size-input" id="minMpInput" type="number" min="0" placeholder="大于" value="${app.filterMinMp}">
+    <span class="size-sep">–</span>
+    <input class="size-input" id="maxMpInput" type="number" min="0" placeholder="小于" value="${app.filterMaxMp}">
+  `;
+  sg.querySelector("#minMpInput").addEventListener("input", (e) => { app.filterMinMp = e.target.value; renderAssetGrid(); });
+  sg.querySelector("#maxMpInput").addEventListener("input", (e) => { app.filterMaxMp = e.target.value; renderAssetGrid(); });
+  fMount.appendChild(sg);
+
+  fMount.appendChild(mkGroup("时间", "filterTime", [["all","全部"],["today","今天"],["week","本周"],["month","本月"]]));
+}
+
+function renderAssetGrid() {
+  const batchBar = document.getElementById("batchStatusBar");
+  batchBar.classList.toggle("hide", !app.batchMode);
+  const toggleBtn = document.getElementById("toggleBatchBtn");
+  toggleBtn.classList.toggle("primary", app.batchMode);
+  toggleBtn.textContent = app.batchMode ? "完成多选" : "多选";
+  document.getElementById("batchCountText").textContent = `已选 ${app.selectedIds.size} 项（右键批量操作）`;
+
+  const grid = document.getElementById("assetGrid");
+  grid.className = "asset-grid" + (app.batchMode ? " batch-on" : "");
+  grid.innerHTML = "";
+  const list = getFilteredAssets();
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:60px 0;text-align:center;color:var(--ink-3);">无匹配素材</div>`;
+    return;
+  }
+
+  list.forEach(asset => {
+    const rec = recipes[asset.id];
+    const tile = document.createElement("div");
+    tile.className = "asset-tile" + (isRecipeModified(rec) ? " edited" : "") + (app.selectedIds.has(asset.id) ? " selected" : "");
+    tile.innerHTML = `
+      <div class="asset-thumb-box">
+        <canvas width="300" height="200"></canvas>
+        <span class="asset-check">${app.selectedIds.has(asset.id) ? "✓" : ""}</span>
+        <span class="asset-edited-dot"></span>
+      </div>
+      <div class="asset-meta">
+        <span class="asset-name">${asset.name}</span>
+        <span class="asset-sub">${asset.fmt} · ${asset.timeLabel}</span>
+      </div>
+    `;
+    const tc = tile.querySelector("canvas"), tctx = tc.getContext("2d");
+    if (customImages[asset.id]) {
+      const src = customImages[asset.id];
+      tc.width = src.width;
+      tc.height = src.height;
+      tctx.drawImage(src, 0, 0);
+    } else {
+      drawProceduralScene(tctx, 300, 200, asset.scene);
+    }
+
+    const tw = tc.width, th = tc.height;
+    if (isRecipeModified(rec)) {
+      const img = tctx.getImageData(0, 0, tw, th), d = img.data;
+      const lutObj = LUTS.find(l => l.id === rec.lut);
+      for (let y = 0; y < th; y++) {
+        for (let x = 0; x < tw; x++) {
+          const i = (y * tw + x) * 4;
+          const [r, g, b] = applyRecipeToPixel(d[i], d[i+1], d[i+2], x/tw, y/th, rec, lutObj);
+          d[i] = r; d[i+1] = g; d[i+2] = b;
+        }
+      }
+      tctx.putImageData(img, 0, 0);
+    }
+
+    tile.addEventListener("click", () => {
+      if (app.batchMode) {
+        if (app.selectedIds.has(asset.id)) app.selectedIds.delete(asset.id);
+        else app.selectedIds.add(asset.id);
+        renderAssetGrid();
+      } else {
+        openEditorForAsset(asset.id);
+      }
+    });
+
+    // Desktop Right-Click Context Menu on Library Asset
+    tile.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const targetIds = (app.batchMode && app.selectedIds.has(asset.id))
+        ? Array.from(app.selectedIds)
+        : [asset.id];
+      showContextMenu(e.clientX, e.clientY, [
+        { label: "打开编辑", action: () => openEditorForAsset(asset.id) },
+        { label: app.batchMode ? "退出多选模式" : "多选模式", action: () => {
+          app.batchMode = !app.batchMode;
+          if (!app.batchMode) app.selectedIds.clear();
+          else app.selectedIds.add(asset.id);
+          renderAssetGrid();
+        }},
+        { label: "复制调色参数", action: () => {
+          app.clipboardRecipe = { ...recipes[asset.id] };
+          showToast(`已复制 ${asset.name} 的调色参数`);
+        }},
+        { label: targetIds.length > 1 ? `粘贴参数到已选 ${targetIds.length} 项` : "粘贴调色参数", disabled: !app.clipboardRecipe, action: () => {
+          targetIds.forEach(id => { recipes[id] = { ...app.clipboardRecipe }; });
+          renderAssetGrid();
+          showToast(`已粘贴参数至 ${targetIds.length} 项素材`);
+        }},
+        { label: "重置调色参数", action: () => {
+          targetIds.forEach(id => { recipes[id] = DEFAULT_RECIPE(); });
+          renderAssetGrid();
+          showToast("已重置调色参数");
+        }},
+        { label: "移出素材库", danger: true, action: () => {
+          ASSETS = ASSETS.filter(a => !targetIds.includes(a.id));
+          targetIds.forEach(id => app.selectedIds.delete(id));
+          if (!ASSETS.some(a => a.id === app.lastEditedId)) app.lastEditedId = ASSETS[0]?.id || null;
+          renderAssetGrid(); syncTopChrome();
+          showToast("已移出素材库（本地原片未删除）");
+        }}
+      ]);
+    });
+
+    grid.appendChild(tile);
+  });
+}
+
+/* ==========================================================================
+   4. UNIFIED 3-TIER LEFT INSPECTOR (工具 -> 功能切换 -> 详细内容常驻)
+   ========================================================================== */
+function renderRightInspector() {
+  const dock = document.getElementById("inspectorDock");
+  const dropdown = document.getElementById("toolDropdown");
+  const body = document.getElementById("rightPanelBody");
+  const foot = document.getElementById("rightPanelFoot");
+  const activeTitleEl = document.getElementById("activeToolTitle");
+  const switchInd = document.getElementById("toolSwitchInd");
+  const rec = curRecipe();
+
+  dock.classList.toggle("collapsed", app.panelCollapsed);
+
+  const curTool = TOOLS.find(t => t.id === app.activeTool);
+  activeTitleEl.textContent = curTool.title;
+  switchInd.textContent = app.toolMenuOpen ? "▴" : "▾";
+
+  // Tier 2 Dropdown: 6 Flat Tools (Detail always stays underneath!)
+  dropdown.classList.toggle("on", app.toolMenuOpen);
+  dropdown.innerHTML = "";
+  if (app.toolMenuOpen) {
+    const list = document.createElement("div"); list.className = "nav-list";
+    TOOLS.filter(tool => tool.id !== app.activeTool).forEach(tool => {
+      const b = document.createElement("button");
+      b.className = "nav-row";
+      b.innerHTML = `<span>${tool.title}</span><span class="row-ind"></span>`;
+      b.addEventListener("click", () => {
+        app.activeTool = tool.id;
+        app.toolMenuOpen = false;
+        syncEditor();
+      });
+      list.appendChild(b);
+    });
+    dropdown.appendChild(list);
+  }
+
+  // Tier 3: Active Tool Detailed Controls (Always rendered below)
+  body.innerHTML = "";
+  body.className = "panel-body" + (app.simpleMode ? " global-simple" : "");
+  foot.innerHTML = ""; foot.style.display = "none";
+  document.getElementById("cropGrid").classList.toggle("on", !app.panelCollapsed && app.activeTool === "crop");
+
+  if (app.activeTool === "color") {
+    const hb = document.createElement("div"); hb.className = "hist-box";
+    hb.innerHTML = `<div class="hist-head"><span>直方图</span><span class="mono">32-bit</span></div><canvas id="histCanvas" width="210" height="52"></canvas>`;
+    body.appendChild(hb);
+
+    COLOR_GROUPS.forEach(g => {
+      const h = document.createElement("div"); h.className = "group-title"; h.textContent = g.title;
+      body.appendChild(h);
+      g.items.forEach(item => body.appendChild(createParamRow(item)));
+    });
+
+    const ch = document.createElement("div"); ch.className = "group-title"; ch.textContent = "色调曲线 · Curve";
+    body.appendChild(ch);
+    const cb = document.createElement("div"); cb.className = "curve-box";
+    cb.innerHTML = `<canvas id="curveCanvas" width="210" height="78"></canvas>`;
+    body.appendChild(cb);
+    const crow = document.createElement("div"); crow.className = "chip-row";
+    [["linear","线性"],["scurve","S 对比"],["matte","胶片哑光"]].forEach(([v, txt]) => {
+      const b = document.createElement("button"); b.className = "chip" + (rec.curvePreset === v ? " on" : "");
+      b.textContent = txt;
+      b.addEventListener("click", () => { rec.curvePreset = v; scheduleRender(); renderRightInspector(); });
+      crow.appendChild(b);
+    });
+    body.appendChild(crow);
+
+    const hh = document.createElement("div"); hh.className = "group-title"; hh.textContent = "HSL 混色器";
+    body.appendChild(hh);
+    const hrow = document.createElement("div"); hrow.className = "chip-row";
+    [["blue","蓝天"],["orange","肤色/橙"],["green","绿植"]].forEach(([v, txt]) => {
+      const b = document.createElement("button"); b.className = "chip" + (rec.hslHue === v ? " on" : "");
+      b.textContent = txt;
+      b.addEventListener("click", () => { rec.hslHue = v; renderRightInspector(); });
+      hrow.appendChild(b);
+    });
+    body.appendChild(hrow);
+    body.appendChild(createParamRow({ id: "hslSat", pro: "单色饱和", en: "HSL Sat", simple: "该颜色浓淡", purpose: "仅调节当前选中色系的鲜艳程度，不影响其他颜色", min: -100, max: 100, def: 0 }));
+    body.appendChild(createParamRow({ id: "hslLum", pro: "单色明度", en: "HSL Lum", simple: "该颜色明暗", purpose: "例如单独压暗蓝天或单独提亮人物肤色", min: -100, max: 100, def: 0 }));
+
+    const gh = document.createElement("div"); gh.className = "group-title"; gh.textContent = "三路色轮 · Grading";
+    body.appendChild(gh);
+    const grow = document.createElement("div"); grow.className = "chip-row";
+    [["neutral","中性"],["warm_hi","高光暖阳"],["cool_sh","阴影冷青"]].forEach(([v, txt]) => {
+      const b = document.createElement("button"); b.className = "chip" + (rec.gradeTone === v ? " on" : "");
+      b.textContent = txt;
+      b.addEventListener("click", () => { rec.gradeTone = v; scheduleRender(); renderRightInspector(); });
+      grow.appendChild(b);
+    });
+    body.appendChild(grow);
+
+    drawCurvePreview();
+    drawHistogram(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
+    return;
+  }
+
+  if (app.activeTool === "lut") {
+    body.classList.add("flush");
+    const list = document.createElement("div"); list.className = "flat-list";
+    LUTS.forEach(lut => {
+      const b = document.createElement("button");
+      b.className = "flat-row" + (rec.lut === lut.id ? " on" : "");
+      b.innerHTML = `<div class="lut-row-left"><span class="lut-code">${lut.code}</span><span>${lut.name}</span></div><span class="row-ind"></span>`;
+      b.addEventListener("click", () => { rec.lut = lut.id; scheduleRender(); renderRightInspector(); });
+      list.appendChild(b);
+    });
+    body.appendChild(list);
+
+    const sp = document.createElement("div"); sp.className = "section-pad"; sp.style.borderTop = "0.5px solid var(--divider)";
+    sp.appendChild(createParamRow({ id: "lutStrength", pro: "强度", en: "Intensity", simple: "滤镜浓淡", purpose: "控制风格配方对画面的影响程度，0% 为关闭", min: 0, max: 100, def: 80, unit: "%", noCenter: true }));
+    body.appendChild(sp);
+
+    foot.style.display = "flex";
+    const exBtn = document.createElement("button"); exBtn.className = "btn"; exBtn.textContent = "导出 .cube LUT";
+    exBtn.addEventListener("click", exportCubeLut);
+    foot.appendChild(exBtn);
+    return;
+  }
+
+  if (app.activeTool === "detail") {
+    DETAIL_ITEMS.forEach(item => body.appendChild(createParamRow(item)));
+    return;
+  }
+
+  if (app.activeTool === "mask") {
+    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "蒙版类型";
+    body.appendChild(lbl);
+    const mrow = document.createElement("div"); mrow.className = "chip-row";
+    [["none","关闭"],["linear","线性渐变"],["radial","径向聚光"],["sky","天空 AI"],["subject","主体 AI"]].forEach(([v, txt]) => {
+      const b = document.createElement("button"); b.className = "chip" + (rec.maskType === v ? " on" : "");
+      b.textContent = txt;
+      b.addEventListener("click", () => { rec.maskType = v; scheduleRender(); renderRightInspector(); });
+      mrow.appendChild(b);
+    });
+    body.appendChild(mrow);
+    body.appendChild(createParamRow({ id: "maskExp", pro: "局部曝光", en: "Mask Exp", simple: "选中区域明暗", purpose: "只压暗天空或只提亮主体，不影响画面其余部分", min: -100, max: 100, def: -35 }));
+    body.appendChild(createParamRow({ id: "maskTemp", pro: "局部色温", en: "Mask Temp", simple: "选中区域冷暖", purpose: "单独给天空加冷蓝，或给人物补暖光", min: -100, max: 100, def: 0 }));
+    return;
+  }
+
+  if (app.activeTool === "crop") {
+    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "比例";
+    body.appendChild(lbl);
+    const rg = document.createElement("div"); rg.className = "ratio-grid";
+    RATIOS.forEach(r => {
+      const b = document.createElement("button"); b.className = "ratio-btn" + (rec.cropRatio === r.id ? " on" : "");
+      b.textContent = r.label;
+      b.addEventListener("click", () => { rec.cropRatio = r.id; scheduleRender(); renderRightInspector(); });
+      rg.appendChild(b);
+    });
+    body.appendChild(rg);
+    body.appendChild(createParamRow({ id: "straighten", pro: "拉直", en: "Straighten", simple: "摆正地平线", purpose: "微调画面倾斜角度，把拍歪的海平面或建筑拉正", min: -15, max: 15, def: 0, unit: "°" }));
+    const acts = document.createElement("div"); acts.className = "geo-actions";
+    const r90 = document.createElement("button"); r90.className = "btn"; r90.textContent = "旋转 90°";
+    r90.addEventListener("click", () => { rec.rotate90 = (rec.rotate90 + 90) % 360; scheduleRender(); });
+    const flp = document.createElement("button"); flp.className = "btn"; flp.textContent = "水平翻转";
+    flp.addEventListener("click", () => { rec.flipH = !rec.flipH; scheduleRender(); });
+    acts.append(r90, flp);
+    body.appendChild(acts);
+    return;
+  }
+
+  if (app.activeTool === "frame") {
+    body.classList.add("flush");
+    const list = document.createElement("div"); list.className = "flat-list";
+    [["none","无画框"],["light","极简白边 · EXIF"],["dark","暗房黑边 · EXIF"]].forEach(([v, txt]) => {
+      const b = document.createElement("button");
+      b.className = "flat-row" + (rec.frameStyle === v ? " on" : "");
+      b.innerHTML = `<span>${txt}</span><span class="row-ind"></span>`;
+      b.addEventListener("click", () => {
+        rec.frameStyle = (rec.frameStyle === v && v !== "none") ? "none" : v;
+        scheduleRender();
+        renderRightInspector();
+      });
+      list.appendChild(b);
+    });
+    body.appendChild(list);
+  }
+}
+
+/* ==========================================================================
+   5. SPEECH BUBBLE, CONTEXT MENU & CONTINUOUS VIEWING ZOOM
+   ========================================================================== */
+const termBubble = document.getElementById("termBubble");
+function showTermBubble(anchorEl, item) {
+  document.getElementById("tbSimple").textContent = item.simple;
+  document.getElementById("tbPro").textContent = `${item.pro} · ${item.en}`;
+  document.getElementById("tbBody").textContent = item.purpose;
+  const rect = anchorEl.getBoundingClientRect();
+  termBubble.classList.remove("above", "on-left");
+  termBubble.style.visibility = "hidden"; termBubble.classList.add("on");
+  const bw = termBubble.offsetWidth, bh = termBubble.offsetHeight;
+  termBubble.style.visibility = "";
+  const panelRect = document.getElementById("inspectorPanel").getBoundingClientRect();
+  if (!isNarrow() && panelRect.right + bw + 18 < window.innerWidth) {
+    termBubble.style.left = `${panelRect.right + 12}px`;
+    termBubble.style.top = `${Math.max(12, Math.min(window.innerHeight - bh - 12, rect.top + rect.height/2 - bh/2))}px`;
+  } else if (!isNarrow() && panelRect.left - bw - 18 > 12) {
+    termBubble.classList.add("on-left");
+    termBubble.style.left = `${panelRect.left - bw - 12}px`;
+    termBubble.style.top = `${Math.max(12, Math.min(window.innerHeight - bh - 12, rect.top + rect.height/2 - bh/2))}px`;
+  } else {
+    termBubble.classList.add("above");
+    termBubble.style.left = `${Math.max(12, Math.min(window.innerWidth - bw - 12, rect.left))}px`;
+    termBubble.style.top = `${Math.max(12, rect.top - bh - 10)}px`;
+  }
+}
+function hideTermBubble() { termBubble.classList.remove("on"); }
+
+const ctxMenu = document.getElementById("ctxMenu");
+function showContextMenu(x, y, items) {
+  ctxMenu.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "ctx-item" + (it.disabled ? " disabled" : "") + (it.danger ? " danger" : "");
+    b.textContent = it.label;
+    b.addEventListener("click", () => { hideContextMenu(); it.action(); });
+    ctxMenu.appendChild(b);
+  });
+  ctxMenu.style.visibility = "hidden"; ctxMenu.classList.add("on");
+  const mw = ctxMenu.offsetWidth, mh = ctxMenu.offsetHeight;
+  ctxMenu.style.visibility = "";
+  ctxMenu.style.left = `${Math.min(window.innerWidth - mw - 10, x)}px`;
+  ctxMenu.style.top = `${Math.min(window.innerHeight - mh - 10, y)}px`;
+}
+function hideContextMenu() { ctxMenu.classList.remove("on"); }
+window.addEventListener("pointerdown", (e) => { if (!ctxMenu.contains(e.target)) hideContextMenu(); });
+
+function createParamRow(item) {
+  const rec = curRecipe();
+  const row = document.createElement("div"); row.className = "param-row";
+  const curVal = rec[item.id];
+  row.innerHTML = `
+    <div class="param-top">
+      <span class="param-label"></span>
+      <span class="param-val num" title="双击重置">${(curVal > 0 && !item.noCenter ? "+" : "") + curVal + (item.unit || "")}</span>
+    </div>
+    <div class="param-purpose-inline">${item.purpose}</div>
+    <div class="slider-wrap ${item.noCenter ? "no-center" : ""}">
+      <input class="weare-slider" type="range" min="${item.min}" max="${item.max}" value="${curVal}">
+    </div>
+  `;
+  const labelEl = row.querySelector(".param-label");
+  const valEl = row.querySelector(".param-val");
+  const slider = row.querySelector("input");
+  valEl.classList.toggle("changed", curVal !== item.def);
+
+  function syncLabel() {
+    const showSimple = app.simpleMode || row._tempSimple;
+    labelEl.classList.toggle("is-simple", showSimple);
+    labelEl.innerHTML = showSimple ? `${item.simple}` : `${item.pro} <span class="pro-en">${item.en}</span>`;
+  }
+  syncLabel();
+
+  labelEl.addEventListener("mouseenter", () => { if (app.simpleMode) return; row._tempSimple = true; syncLabel(); showTermBubble(labelEl, item); });
+  labelEl.addEventListener("mouseleave", () => { if (app.simpleMode) return; row._tempSimple = false; syncLabel(); hideTermBubble(); });
+  let pt = null;
+  labelEl.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || app.simpleMode) return;
+    pt = setTimeout(() => { row._tempSimple = true; syncLabel(); showTermBubble(labelEl, item); }, 280);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev => labelEl.addEventListener(ev, (e) => {
+    if (e.pointerType === "mouse") return;
+    clearTimeout(pt);
+    if (row._tempSimple) setTimeout(() => { row._tempSimple = false; syncLabel(); hideTermBubble(); }, 1800);
+  }));
+
+  function updateVal(v) {
+    curRecipe()[item.id] = v;
+    slider.value = v;
+    valEl.textContent = (v > 0 && !item.noCenter ? "+" : "") + v + (item.unit || "");
+    valEl.classList.toggle("changed", v !== item.def);
+    scheduleRender();
+    if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
+      window.__TAURI__.core.invoke("set_develop_param", { key: item.id, value: v }).catch(() => {});
+    }
+  }
+  slider.addEventListener("input", () => updateVal(Number(slider.value)));
+  valEl.addEventListener("dblclick", () => updateVal(item.def));
+  slider.addEventListener("dblclick", () => updateVal(item.def));
+  return row;
+}
+
+// Continuous Viewing-Only Zoom (Gentle Steps) + Free Canvas Drag-Pan at Any Zoom
+const stageEl = document.getElementById("stage");
+const holderEl = document.getElementById("canvasHolder");
+const zoomReadoutBtn = document.getElementById("zoomReadoutBtn");
+
+function syncNativeViewport() {
+  if (!window.__TAURI__?.core?.invoke) return;
+  const dpr = window.devicePixelRatio || 1;
+  const zoom = app.nativeLoaded ? app.viewZoom * dpr : 0;
+  window.__TAURI__.core.invoke("set_viewport", {
+    panX: app.panX * dpr,
+    panY: app.panY * dpr,
+    zoom,
+    darkMode: typeof isDarkTheme !== "undefined" ? isDarkTheme : true,
+  }).catch(() => {});
+}
+
+function applyViewTransform() {
+  holderEl.style.transform = `translate(${app.panX}px, ${app.panY}px) scale(${app.viewZoom})`;
+  zoomReadoutBtn.textContent = app.isFit ? "适应" : `${Math.round(app.viewZoom * 100)}%`;
+  syncNativeViewport();
+}
+
+function setFitView() {
+  // Smart Safe-Area Fit: automatically dodges top/bottom capsules and the floating tool panel
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let safeL = 20, safeR = vw - 20, safeT = 66, safeB = vh - 68;
+  const dock = document.getElementById("inspectorDock");
+  if (dock && app.page === "editor") {
+    const r = dock.getBoundingClientRect();
+    if (isNarrow()) {
+      safeB = Math.min(safeB, r.top - 58);
+    } else if (r.height > 60) {
+      if (r.left < vw * 0.35) safeL = Math.max(safeL, r.right + 18);
+      else if (r.right > vw * 0.65) safeR = Math.min(safeR, r.left - 18);
+    }
+  }
+  const safeW = Math.max(180, safeR - safeL);
+  const safeH = Math.max(140, safeB - safeT);
+  const baseW = canvas.offsetWidth || 1;
+  const baseH = canvas.offsetHeight || 1;
+  const fitScale = Math.min(1, safeW / baseW, safeH / baseH);
+  const safeCx = (safeL + safeR) / 2;
+  const safeCy = (safeT + safeB) / 2;
+
+  app.isFit = true;
+  app.viewZoom = Math.round(fitScale * 1000) / 1000;
+  app.panX = Math.round(safeCx - vw / 2);
+  app.panY = Math.round(safeCy - vh / 2);
+  applyViewTransform();
+}
+function setZoomScale(next) {
+  app.isFit = false;
+  app.viewZoom = Math.max(0.25, Math.min(4, Math.round(next * 100) / 100));
+  applyViewTransform();
+}
+
+document.getElementById("zoomInBtn").addEventListener("click", () => setZoomScale(app.viewZoom + 0.2));
+document.getElementById("zoomOutBtn").addEventListener("click", () => setZoomScale(app.viewZoom - 0.2));
+zoomReadoutBtn.addEventListener("click", () => setFitView());
+
+stageEl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const clamped = Math.max(-60, Math.min(60, e.deltaY));
+  const factor = 1 - clamped * 0.0065;
+  setZoomScale(app.viewZoom * factor);
+}, { passive: false });
+
+// Free Canvas Drag-Pan (Click NEVER triggers zoom)
+let isDown = false, startX = 0, startY = 0, basePanX = 0, basePanY = 0;
+stageEl.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  isDown = true; startX = e.clientX; startY = e.clientY;
+  basePanX = app.panX; basePanY = app.panY;
+  stageEl.classList.add("dragging");
+  stageEl.setPointerCapture(e.pointerId);
+});
+stageEl.addEventListener("pointermove", (e) => {
+  if (!isDown) return;
+  app.panX = basePanX + (e.clientX - startX);
+  app.panY = basePanY + (e.clientY - startY);
+  applyViewTransform();
+});
+stageEl.addEventListener("pointerup", () => {
+  if (!isDown) return;
+  isDown = false; stageEl.classList.remove("dragging");
+});
+stageEl.addEventListener("pointercancel", () => {
+  isDown = false; stageEl.classList.remove("dragging");
+});
+
+// Desktop Right-Click Context Menu on Editor Canvas
+stageEl.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  showContextMenu(e.clientX, e.clientY, [
+    { label: "复制调色参数", action: () => { app.clipboardRecipe = { ...curRecipe() }; showToast("已复制当前调色参数"); } },
+    { label: "粘贴调色参数", disabled: !app.clipboardRecipe, action: () => { recipes[app.activeAssetId] = { ...app.clipboardRecipe }; syncEditor(); scheduleRender(); showToast("已粘贴调色参数"); } },
+    { label: "重置调色参数", action: () => { recipes[app.activeAssetId] = DEFAULT_RECIPE(); syncEditor(); scheduleRender(); showToast("已重置参数"); } },
+    { label: "画布居中复原", action: () => setFitView() },
+    { label: "导出成品", action: () => document.getElementById("exportModal").classList.add("on") }
+  ]);
+});
+
+/* ==========================================================================
+   6. ROUTING & GLOBAL CONTROLS
+   ========================================================================== */
+const ICON_GRID = `<svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;
+const ICON_BACK_EDIT = `<svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+
+function syncTopChrome() {
+  const anchor = document.getElementById("libAnchorBtn");
+  const isEditor = app.page === "editor";
+  if (isEditor) {
+    anchor.innerHTML = `${ICON_GRID}<span>素材</span>`;
+    anchor.classList.remove("hide");
+  } else {
+    const last = ASSETS.find(a => a.id === app.lastEditedId);
+    anchor.innerHTML = last ? `<span>返回 ${last.name.split(".")[0]}</span>${ICON_BACK_EDIT}` : `<span>返回编辑</span>${ICON_BACK_EDIT}`;
+    anchor.classList.toggle("hide", !last);
+  }
+  document.getElementById("simpleModeBtn").classList.toggle("hide", !isEditor);
+  const expBtn = document.getElementById("exportBtn");
+  if (app.page === "library" && app.batchMode && app.selectedIds.size > 0) {
+    expBtn.textContent = `导出 (${app.selectedIds.size})`;
+  } else {
+    expBtn.textContent = "导出";
+  }
+}
+
+function setPage(page) {
+  app.page = page;
+  hideTermBubble(); hideContextMenu();
+  document.getElementById("libraryView").classList.toggle("on", page === "library");
+  document.getElementById("editorView").classList.toggle("on", page === "editor");
+  syncTopChrome();
+  if (page === "library") { renderLibraryFilters(); renderAssetGrid(); }
+  if (page === "editor") { loadActiveAssetToSource(); syncEditor(); requestAnimationFrame(setFitView); }
+}
+
+function openEditorForAsset(id) {
+  app.activeAssetId = id;
+  app.lastEditedId = id;
+  app.mobileInMenu = false;
+  setPage("editor");
+}
+
+function syncEditor() {
+  hideTermBubble();
+  renderRightInspector();
+}
+
+function stepPhoto(delta) {
+  const pool = getFilteredAssets().length ? getFilteredAssets() : ASSETS;
+  const idx = pool.findIndex(a => a.id === app.activeAssetId);
+  const next = pool[(idx + delta + pool.length) % pool.length];
+  app.activeAssetId = next.id;
+  app.lastEditedId = next.id;
+  loadActiveAssetToSource();
+  syncEditor();
+  setFitView();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("on"), 1700);
+}
+
+function exportCubeLut() {
+  const rec = curRecipe(), size = 17, lutObj = LUTS.find(l => l.id === rec.lut);
+  const lines = ["# WeAre", `TITLE "WeAre_${rec.lut}"`, `LUT_3D_SIZE ${size}`, "DOMAIN_MIN 0.0 0.0 0.0", "DOMAIN_MAX 1.0 1.0 1.0"];
+  for (let b = 0; b < size; b++)
+    for (let g = 0; g < size; g++)
+      for (let r = 0; r < size; r++) {
+        const [or, og, ob] = applyRecipeToPixel((r/(size-1))*255, (g/(size-1))*255, (b/(size-1))*255, null, null, rec, lutObj);
+        lines.push(`${(or/255).toFixed(6)} ${(og/255).toFixed(6)} ${(ob/255).toFixed(6)}`);
+      }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain" }));
+  a.download = `WeAre_${rec.lut}.cube`; a.click();
+  showToast("已导出标准 17³ .cube 3D LUT");
+}
+
+document.getElementById("libAnchorBtn").addEventListener("click", () => {
+  if (app.page === "editor") setPage("library");
+  else if (app.lastEditedId) openEditorForAsset(app.lastEditedId);
+});
+
+document.getElementById("toggleBatchBtn").addEventListener("click", () => {
+  app.batchMode = !app.batchMode;
+  if (!app.batchMode) app.selectedIds.clear();
+  renderAssetGrid();
+  syncTopChrome();
+});
+
+// Unified 3-Tier Left Inspector: Pill <-> Expanded Panel + Drag (>5px) + Direct W/H Resize
+const inspectorDock = document.getElementById("inspectorDock");
+const inspectorPanel = document.getElementById("inspectorPanel");
+const inspectorHead = document.getElementById("inspectorHead");
+const inspectorPill = document.getElementById("inspectorPill");
+
+function resetInspectorLayout() {
+  inspectorDock.style.left = "";
+  inspectorDock.style.right = "";
+  inspectorDock.style.top = "";
+  inspectorDock.style.width = "";
+  inspectorPanel.style.height = "";
+}
+
+function bindDragOrClick(handleEl, onClickFn) {
+  let down = false, dragged = false, sx = 0, sy = 0, origLeft = 0, origTop = 0;
+  handleEl.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    down = true; dragged = false;
+    sx = e.clientX; sy = e.clientY;
+    const rect = inspectorDock.getBoundingClientRect();
+    origLeft = rect.left; origTop = rect.top;
+    handleEl.setPointerCapture(e.pointerId);
+  });
+  handleEl.addEventListener("pointermove", (e) => {
+    if (!down || isNarrow()) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!dragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      dragged = true;
+      inspectorDock.classList.add("dragging");
+    }
+    if (dragged) {
+      const nl = Math.max(8, Math.min(window.innerWidth - inspectorDock.offsetWidth - 8, origLeft + dx));
+      const nt = Math.max(8, Math.min(window.innerHeight - 54, origTop + dy));
+      inspectorDock.style.left = `${nl}px`;
+      inspectorDock.style.right = "auto";
+      inspectorDock.style.top = `${nt}px`;
+    }
+  });
+  handleEl.addEventListener("pointerup", () => {
+    if (!down) return;
+    down = false;
+    inspectorDock.classList.remove("dragging");
+    if (!dragged) onClickFn();
+  });
+  handleEl.addEventListener("pointercancel", () => {
+    down = false; inspectorDock.classList.remove("dragging");
+  });
+  handleEl.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    showContextMenu(e.clientX, e.clientY, [
+      { label: app.panelCollapsed ? "展开工具面板" : "收起为「工具」", action: onClickFn },
+      { label: "归位到右侧并恢复默认尺寸", action: resetInspectorLayout }
+    ]);
+  });
+}
+
+// Tier 1 Header: ALWAYS collapses back to "工具" pill
+bindDragOrClick(inspectorHead, () => {
+  app.panelCollapsed = true;
+  app.toolMenuOpen = false;
+  syncEditor();
+});
+// Collapsed "工具" Pill: ALWAYS expands panel
+bindDragOrClick(inspectorPill, () => {
+  app.panelCollapsed = false;
+  syncEditor();
+});
+// Tier 2 Switcher: ALWAYS toggles 6-tool list while keeping detail underneath
+document.getElementById("toolSwitcherBtn").addEventListener("click", () => {
+  app.toolMenuOpen = !app.toolMenuOpen;
+  syncEditor();
+});
+
+// Direct Width & Height Drag Resize Handles
+function bindResize(handleId, axisX, axisY) {
+  const el = document.getElementById(handleId);
+  let active = false, sx = 0, sy = 0, sw = 0, sh = 0;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || isNarrow()) return;
+    e.stopPropagation();
+    active = true; sx = e.clientX; sy = e.clientY;
+    sw = inspectorDock.offsetWidth;
+    sh = inspectorPanel.offsetHeight;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    if (axisX) {
+      const nw = Math.max(200, Math.min(460, sw + (e.clientX - sx)));
+      inspectorDock.style.width = `${nw}px`;
+    }
+    if (axisY) {
+      const maxH = window.innerHeight - inspectorDock.getBoundingClientRect().top - 14;
+      const nh = Math.max(140, Math.min(maxH, sh + (e.clientY - sy)));
+      inspectorPanel.style.height = `${nh}px`;
+    }
+  });
+  const end = () => { active = false; };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+bindResize("resizeE", true, false);
+bindResize("resizeS", false, true);
+bindResize("resizeSE", true, true);
+
+document.getElementById("prevPhotoBtn").addEventListener("click", () => stepPhoto(-1));
+document.getElementById("nextPhotoBtn").addEventListener("click", () => stepPhoto(1));
+
+document.getElementById("simpleModeBtn").addEventListener("click", () => {
+  app.simpleMode = !app.simpleMode;
+  document.getElementById("simpleModeBtn").classList.toggle("active-mode", app.simpleMode);
+  syncEditor();
+});
+
+// Sun / Moon Minimal Monochrome Theme Icon Toggle
+const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+const ICON_SUN  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+let isDarkTheme = true;
+const themeBtn = document.getElementById("themeBtn");
+function syncThemeBtn() {
+  document.documentElement.setAttribute("data-theme", isDarkTheme ? "dark" : "light");
+  themeBtn.innerHTML = isDarkTheme ? ICON_MOON : ICON_SUN;
+  themeBtn.title = isDarkTheme ? "当前深色，点击切换浅色" : "当前浅色，点击切换深色";
+  syncNativeViewport();
+}
+themeBtn.addEventListener("click", () => {
+  isDarkTheme = !isDarkTheme;
+  syncThemeBtn();
+  if (app.page === "editor") scheduleRender();
+});
+syncThemeBtn();
+
+const compareBtn = document.getElementById("compareBtn");
+const compareTag = document.getElementById("compareTag");
+const setCompare = (on) => { app.comparing = on; compareTag.classList.toggle("on", on); renderPhoto(); };
+compareBtn.addEventListener("pointerdown", () => setCompare(true));
+["pointerup","pointerleave","pointercancel"].forEach(ev => compareBtn.addEventListener(ev, () => app.comparing && setCompare(false)));
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  recipes[app.activeAssetId] = DEFAULT_RECIPE();
+  syncEditor(); scheduleRender();
+  if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
+    window.__TAURI__.core.invoke("reset_develop").catch(() => {});
+  }
+  showToast("已重置当前照片参数（原片完好）");
+});
+
+const fileInput = document.getElementById("fileInput");
+document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", (e) => {
+  const file = e.target.files?.[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const id = "local_" + Date.now();
+    const c = document.createElement("canvas");
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    customImages[id] = c;
+    const ext = (file.name.split(".").pop() || "JPG").toUpperCase();
+    ASSETS.unshift({
+      id, name: file.name, fmt: ["ARW","DNG","RAF","CR3","NEF"].includes(ext) ? "RAW" : ext === "HEIC" ? "HEIF" : "JPG",
+      mp: Math.max(1, Math.round((img.width * img.height) / 1e6)),
+      time: "today", timeLabel: "刚刚", cam: "LOCAL", lens: `${img.width}×${img.height}`, scene: "alpine"
+    });
+    recipes[id] = DEFAULT_RECIPE();
+    openEditorForAsset(id);
+    showToast("已建立索引并打开素材");
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+const modal = document.getElementById("exportModal");
+document.getElementById("exportBtn").addEventListener("click", () => modal.classList.add("on"));
+document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("on"));
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("on"); });
+modal.querySelectorAll(".preset-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const kind = btn.dataset.export;
+    modal.classList.remove("on");
+    if (kind === "lut") return exportCubeLut();
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL(kind === "png" ? "image/png" : "image/jpeg", 0.92);
+    a.download = `WeAre_${curAsset().name.split(".")[0]}.${kind === "png" ? "png" : "jpg"}`;
+    a.click();
+    showToast("已导出成品（原片与参数保留）");
+  });
+});
+
+window.addEventListener("keydown", (e) => {
+  if (app.page !== "editor") return;
+  if (e.key === "Escape" || e.key === "0") setFitView();
+  if (e.key === "=" || e.key === "+") setZoomScale(app.viewZoom + 0.2);
+  if (e.key === "-") setZoomScale(app.viewZoom - 0.2);
+  if (e.key === "ArrowLeft" && app.isFit) stepPhoto(-1);
+  if (e.key === "ArrowRight" && app.isFit) stepPhoto(1);
+});
+window.addEventListener("resize", () => { if (app.page === "editor") syncEditor(); });
+
+setPage("editor");
+
+// Tauri native drag-drop & initial viewport sync
+if (window.__TAURI__?.event?.listen) {
+  window.__TAURI__.event.listen("tauri://drag-drop", async (ev) => {
+    const paths = ev?.payload?.paths;
+    if (!paths || !paths.length) return;
+    const p = paths[0];
+    try {
+      const res = await window.__TAURI__.core.invoke("open_photo", { path: p });
+      app.nativeLoaded = true;
+      canvas.style.opacity = "0";
+      document.getElementById("exifText").textContent = `${res.filename} · ${res.width}×${res.height} · 原生 GPU`;
+      setFitView();
+      showToast(`已通过纯 Rust 引擎加载：${res.filename}`);
+    } catch (err) {
+      showToast(`加载失败：${err}`);
+    }
+  });
+}
+setTimeout(syncNativeViewport, 60);
+</script>
+</body>
+</html>

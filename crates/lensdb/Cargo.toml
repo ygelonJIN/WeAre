@@ -1,0 +1,16 @@
+[package]
+name = "lightcraft-lensdb"
+version.workspace = true
+edition.workspace = true
+description = "Lens correction profiles: distortion, TCA and vignetting models, lensfun-format database loader (L2)"
+
+[lints]
+workspace = true
+
+[dependencies]
+lightcraft-develop = { workspace = true }
+lightcraft-geom = { workspace = true }
+craft-xml = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }

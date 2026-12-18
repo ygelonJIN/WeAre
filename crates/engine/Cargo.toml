@@ -1,0 +1,65 @@
+[package]
+name = "lightcraft-engine"
+version.workspace = true
+edition.workspace = true
+description = "WeAre engine: session, command registry, history, render jobs, view-models (L4)"
+
+[lints]
+workspace = true
+
+[dependencies]
+craft-plist = { workspace = true }
+craft-mime = { workspace = true }
+craft-sqlite = { workspace = true }
+craft-docpath = { workspace = true }
+craft-naming = { workspace = true }
+lightcraft-geom = { workspace = true }
+lightcraft-color = { workspace = true }
+lightcraft-raster = { workspace = true }
+lightcraft-develop = { workspace = true }
+lightcraft-pipeline = { workspace = true }
+lightcraft-gpu = { workspace = true }
+lightcraft-sysmem = { workspace = true }
+lightcraft-catalog = { workspace = true }
+web-time = { workspace = true }
+lightcraft-preview = { workspace = true }
+lightcraft-codecs = { workspace = true }
+lightcraft-raw = { workspace = true }
+lightcraft-denoise-core = { workspace = true }
+lightcraft-meta = { workspace = true }
+lightcraft-lensdb = { workspace = true }
+miniz_oxide = { workspace = true }
+craft-zip = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+ab_glyph = { workspace = true }
+harfrust = { version = "0.13", default-features = false, features = ["std"] }
+unicode-normalization = "0.1"
+unicode-segmentation = "1.13"
+chrono = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+jiff = { workspace = true }
+fs4 = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = { workspace = true }
+
+[dev-dependencies]
+lightcraft-testkit = { workspace = true }
+lightcraft-catalog = { workspace = true, features = ["fault-injection"] }
+craft-jxl = { workspace = true }
+craft-heif = { workspace = true, features = ["testdata"] }
+libc = { workspace = true }
+craft-tiff = { workspace = true }
+crc32fast = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { workspace = true }
+objc2-foundation = { workspace = true, features = ["NSFileManager", "NSURL", "NSString", "NSError", "NSPathUtilities"] }
