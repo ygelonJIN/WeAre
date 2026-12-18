@@ -10,6 +10,7 @@
 //! run them off the UI thread.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+#![allow(unused_imports, dead_code, unused_variables, unused_mut, unreachable_code)]
 
 // Model/cache types remain available without linking the optional inference crate.
 

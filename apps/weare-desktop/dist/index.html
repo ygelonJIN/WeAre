@@ -37,8 +37,13 @@ html, body {
   -webkit-backdrop-filter: var(--blur-panel);
   box-shadow: var(--shadow-float);
 }
-.cap-left   { left: var(--float-inset); }
-.cap-right  { right: var(--float-inset); }
+.cap-left {
+  left: var(--float-inset);
+  padding: 0; background: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.cap-right { right: var(--float-inset); }
 
 /* Unified Typography & Active State Across ALL Pills, Chips & Buttons */
 .btn,
@@ -84,6 +89,26 @@ html, body {
   color: var(--glass-pill-on-fg);
   border-color: transparent;
   font-weight: 500;
+}
+.btn.hero-pill,
+.btn.batch-toggle,
+.btn.tool-anchor {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  border: 0;
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.btn.hero-pill:hover,
+.btn.batch-toggle:hover,
+.btn.tool-anchor:hover {
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  opacity: 0.92;
 }
 .btn-ico {
   width: 13px; height: 13px; display: block; flex-shrink: 0;
@@ -162,31 +187,81 @@ html, body {
   box-shadow: var(--shadow-photo);
   overflow: hidden;
 }
-.asset-tile.selected .asset-thumb-box {
-  outline: 2px solid var(--viz-solid);
+.asset-tile:hover .asset-thumb-box {
+  box-shadow: 0 0 0 1px var(--ink-2), var(--shadow-photo);
+}
+.asset-tile:hover .asset-thumb-box canvas {
+  filter: brightness(1.06);
+}
+.asset-tile:hover .asset-name {
+  color: var(--viz-solid);
+}
+.asset-tile.selected .asset-thumb-box,
+.asset-tile.focused .asset-thumb-box {
+  outline: 2px solid #ffffff;
+  outline-offset: 0px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.72);
+}
+.asset-tile.is-current:not(.selected):not(.focused) .asset-thumb-box {
+  outline: 2px dashed var(--viz-solid);
   outline-offset: 2px;
 }
-.asset-thumb-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
-.asset-edited-dot {
-  position: absolute; top: 8px; right: 8px;
-  width: 7px; height: 7px; border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-  display: none;
+.asset-current-badge {
+  position: absolute; bottom: 8px; left: 8px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em;
+  pointer-events: none;
+  box-shadow: var(--shadow-float);
 }
-.asset-tile.edited .asset-edited-dot { display: block; }
+.lib-storage-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--r-item);
+  background: var(--glass-well);
+  border: 0.5px solid var(--rim-card);
+  font-size: 11.5px; color: var(--ink-2);
+}
+.lib-storage-bar b { color: var(--ink-1); font-weight: 600; }
+.lib-storage-breakdown { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+.asset-thumb-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.asset-hover-hint {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.76); color: #ffffff;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.6);
+  font-size: 12.5px; font-weight: 600;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+}
+.asset-tile:hover .asset-hover-hint { opacity: 1; }
+.asset-edited-dot { display: none; }
 .asset-check {
   position: absolute; top: 8px; left: 8px;
   width: 18px; height: 18px; border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  background: rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.45);
   display: none; align-items: center; justify-content: center;
-  font-size: 11px; color: var(--glass-pill-on-fg);
+  font-size: 11px; font-weight: 700; color: transparent;
 }
 .batch-on .asset-check { display: inline-flex; }
-.asset-tile.selected .asset-check { background: var(--glass-pill-on-bg); border-color: transparent; }
+.asset-tile.selected .asset-check {
+  background: #ffffff;
+  color: #0a0a0c;
+  border-color: rgba(0, 0, 0, 0.72);
+}
 .asset-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.asset-name { font-size: 12px; font-weight: 500; color: var(--ink-1); }
+.asset-name { font-size: 12px; font-weight: 500; color: var(--ink-1); display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.asset-edited-tag {
+  position: absolute; top: 8px; right: 8px;
+  padding: 2px 7px; border-radius: var(--r-pill);
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em;
+  pointer-events: none; box-shadow: var(--shadow-float);
+}
 .asset-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
 
 /* ==========================================================================
@@ -233,6 +308,90 @@ html, body {
   border-bottom: 0.5px solid rgba(255, 255, 255, 0.35);
   top: 33.333%; bottom: 33.333%;
 }
+.crop-overlay {
+  position: fixed; inset: 0; z-index: 25; pointer-events: none; display: none;
+}
+.crop-overlay.on { display: block; }
+.crop-box {
+  position: absolute; pointer-events: auto; cursor: move;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.48);
+}
+.crop-box::before, .crop-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.crop-box::before { border-left: 0.5px solid rgba(255,255,255,0.35); border-right: 0.5px solid rgba(255,255,255,0.35); left: 33.333%; right: 33.333%; }
+.crop-box::after { border-top: 0.5px solid rgba(255,255,255,0.35); border-bottom: 0.5px solid rgba(255,255,255,0.35); top: 33.333%; bottom: 33.333%; }
+.crop-h {
+  position: absolute; width: 11px; height: 11px; background: var(--glass-pill-on-bg);
+  border: 1px solid var(--glass-pill-on-fg); border-radius: var(--r-pill);
+  transform: translate(-50%, -50%); pointer-events: auto;
+}
+.crop-h[data-h="nw"] { left: 0%; top: 0%; cursor: nwse-resize; }
+.crop-h[data-h="ne"] { left: 100%; top: 0%; cursor: nesw-resize; }
+.crop-h[data-h="sw"] { left: 0%; top: 100%; cursor: nesw-resize; }
+.crop-h[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.crop-h[data-h="n"]  { left: 50%; top: 0%; width: 20px; height: 6px; cursor: ns-resize; border-radius: var(--r-pill); }
+.crop-h[data-h="s"]  { left: 50%; top: 100%; width: 20px; height: 6px; cursor: ns-resize; border-radius: var(--r-pill); }
+.crop-h[data-h="w"]  { left: 0%; top: 50%; width: 6px; height: 20px; cursor: ew-resize; border-radius: var(--r-pill); }
+.crop-h[data-h="e"]  { left: 100%; top: 50%; width: 6px; height: 20px; cursor: ew-resize; border-radius: var(--r-pill); }
+.crop-custom-row { display: flex; align-items: center; gap: 6px; margin: 8px 0 10px; }
+.crop-num {
+  width: 52px; height: 26px; padding: 0 6px; border-radius: var(--r-item);
+  border: 0.5px solid var(--divider); background: var(--glass-pill);
+  color: var(--ink-1); font-family: var(--font-mono); font-size: 11px; text-align: center;
+}
+.top-filmstrip {
+  position: fixed; top: var(--float-inset); left: 50%; transform: translateX(-50%); z-index: 40;
+  width: auto; max-width: calc(100vw - 380px);
+  display: none; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--r-surface);
+  background: var(--glass-panel);
+  backdrop-filter: var(--blur-panel);
+  -webkit-backdrop-filter: var(--blur-panel);
+  box-shadow: var(--shadow-float);
+  overflow-x: auto; overflow-y: hidden;
+}
+.top-filmstrip.on { display: flex; }
+.film-chip {
+  position: relative; width: 86px; height: 60px; flex-shrink: 0;
+  border-radius: var(--r-photo);
+  background: var(--glass-pill);
+  border: 1px solid var(--divider);
+  cursor: pointer; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.film-chip.synced {
+  outline: 2px solid #ffffff;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.72);
+}
+.film-chip img, .film-chip canvas { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.film-chip-check {
+  position: absolute; top: 4px; left: 4px;
+  width: 20px; height: 20px; border-radius: var(--r-pill);
+  border: 1.5px solid rgba(255,255,255,0.88); background: rgba(0,0,0,0.48);
+  color: transparent; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.film-chip.synced .film-chip-check {
+  background: #ffffff; color: #0a0a0c; border-color: rgba(0, 0, 0, 0.72);
+}
+.film-eye-badge {
+  display: none; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.76);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px #ffffff, 0 2px 8px rgba(0, 0, 0, 0.6);
+  align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.film-chip.viewing .film-eye-badge { display: inline-flex; opacity: 1; }
+.film-chip:not(.viewing):hover .film-eye-badge { display: inline-flex; opacity: 0.55; }
+.filmstrip-foot {
+  padding: 6px 8px; border-top: 0.5px solid var(--divider);
+  display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+}
 
 .compare-tag {
   position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
@@ -260,27 +419,11 @@ html, body {
 .inspector-dock.collapsed .inspector-pill { display: inline-flex; }
 .inspector-dock.collapsed .panel { display: none; }
 
-.btn.tool-anchor {
-  height: 37px; padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--ink-1) 18%, var(--glass-panel));
-  backdrop-filter: var(--blur-panel);
-  -webkit-backdrop-filter: var(--blur-panel);
-  color: var(--ink-1);
-  border: 1.5px solid var(--ink-1);
-  box-shadow: var(--shadow-float);
-  font-size: 12.5px; font-weight: 600;
-  gap: 6px;
-}
-.btn.tool-anchor:hover {
-  background: color-mix(in srgb, var(--ink-1) 26%, var(--glass-panel));
-}
-
 .panel {
   position: relative;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 78px);
+  max-height: calc(100vh - 128px);
   border-radius: var(--r-surface);
   background: var(--glass-panel);
   backdrop-filter: var(--blur-panel);
@@ -302,38 +445,47 @@ html, body {
 .inspector-dock.dragging .inspector-pill { cursor: grabbing; }
 .collapse-ind { font-size: 13px; color: var(--ink-3); line-height: 1; }
 
-/* Tier 2: Active Function Switcher Row (Only Toggle 6-Tool List) */
-.tool-switcher {
-  width: 100%; height: 38px; padding: 0 14px;
-  border: 0; border-bottom: 0.5px solid var(--divider);
-  border-radius: 0;
-  background: transparent; color: var(--ink-1);
-  font-family: var(--font-ui); font-size: 12.5px; font-weight: 600;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  cursor: pointer; flex-shrink: 0; text-align: left;
-}
-.tool-switcher:hover { background: var(--glass-hover); }
-.tool-dropdown {
-  display: none;
+/* Tier 2 (3x2 Flat 0px Grid): Matches Original Full-Width Row Selection Style */
+.tool-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  padding: 0;
   border-bottom: 0.5px solid var(--divider);
-  background: var(--glass-well);
+  background: transparent;
   flex-shrink: 0;
 }
-.tool-dropdown.on { display: block; }
+.tool-tab {
+  height: 34px; padding: 0 10px;
+  border: 0;
+  border-right: 0.5px solid var(--divider);
+  border-bottom: 0.5px solid var(--divider);
+  border-radius: 0;
+  background: transparent; color: var(--ink-2);
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  cursor: pointer; text-align: left;
+}
+.tool-tab:nth-child(3n) { border-right: 0; }
+.tool-tab:nth-child(n+4) { border-bottom: 0; }
+.tool-tab:hover { background: var(--glass-hover); color: var(--ink-1); }
+.tool-tab.on {
+  background: var(--glass-hover);
+  color: var(--ink-1);
+  font-weight: 600;
+  box-shadow: inset 0 -1.5px 0 var(--ink-1);
+}
+.tool-tab .row-ind { width: 5px; height: 5px; border-radius: var(--r-pill); background: transparent; flex-shrink: 0; }
+.tool-tab.on .row-ind { background: var(--ink-1); }
 
-/* Direct Edge & Corner Resize Handles (Width + Height) */
-.resize-e {
-  position: absolute; top: 8px; right: 0; bottom: 12px; width: 6px;
-  cursor: ew-resize; z-index: 5;
-}
-.resize-s {
-  position: absolute; left: 8px; right: 12px; bottom: 0; height: 6px;
-  cursor: ns-resize; z-index: 5;
-}
-.resize-se {
-  position: absolute; right: 0; bottom: 0; width: 12px; height: 12px;
-  cursor: nwse-resize; z-index: 6;
-}
+/* Direct 8-Direction Edge & Corner Resize Handles (Top/Bottom/Left/Right + Corners) */
+.resize-n  { position: absolute; left: 10px; right: 10px; top: 0; height: 5px; cursor: ns-resize; z-index: 6; }
+.resize-s  { position: absolute; left: 10px; right: 10px; bottom: 0; height: 6px; cursor: ns-resize; z-index: 6; }
+.resize-w  { position: absolute; top: 10px; bottom: 10px; left: 0; width: 6px; cursor: ew-resize; z-index: 6; }
+.resize-e  { position: absolute; top: 10px; bottom: 10px; right: 0; width: 6px; cursor: ew-resize; z-index: 6; }
+.resize-nw { position: absolute; left: 0; top: 0; width: 12px; height: 12px; cursor: nwse-resize; z-index: 7; }
+.resize-ne { position: absolute; right: 0; top: 0; width: 12px; height: 12px; cursor: nesw-resize; z-index: 7; }
+.resize-sw { position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; z-index: 7; }
+.resize-se { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; z-index: 7; }
 
 .theme-icon-btn {
   width: 27px; padding: 0; justify-content: center;
@@ -370,9 +522,19 @@ html, body {
 
 .row-ind { width: 5px; height: 5px; border-radius: 50%; background: transparent; flex-shrink: 0; }
 .nav-row.on .row-ind, .flat-row.on .row-ind { background: var(--viz-solid); }
-.lut-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.lut-code { width: 24px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.lut-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
+.lut-code {
+  min-width: 44px; flex-shrink: 0; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.02em;
+}
 .flat-row.on .lut-code { color: var(--ink-1); }
+.lut-inline-strength {
+  padding: 8px 14px 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border-top: 0.5px solid var(--divider);
+  border-bottom: 0.5px solid var(--divider);
+}
 
 /* Right Panel Widgets */
 .section-pad { padding: 12px 14px; }
@@ -529,23 +691,72 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 }
 .modal-mask.on { display: flex; }
 .modal {
-  width: min(430px, 100%); border-radius: var(--r-surface);
+  position: relative;
+  width: min(460px, 100%); border-radius: var(--r-surface);
   background: var(--glass-panel); backdrop-filter: var(--blur-panel);
   -webkit-backdrop-filter: var(--blur-panel);
-  box-shadow: var(--shadow-panel); padding: 18px 20px;
+  box-shadow: var(--shadow-panel); padding: 20px 22px;
 }
-.modal h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.modal p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
-.preset-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.preset-item {
+.modal-close-x {
+  position: absolute; top: 14px; right: 14px;
+  width: 30px; height: 30px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-outer);
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  font-size: 14px; font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.modal-close-x:hover { opacity: 0.85; }
+.modal h3 { margin: 0 38px 4px 0; font-size: 15px; font-weight: 600; }
+.modal p { margin: 0 0 14px; font-size: 12px; color: var(--ink-2); }
+.export-section { margin-bottom: 12px; }
+.export-label { font-size: 11px; color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.export-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.export-chip {
+  height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card); background: var(--glass-well);
+  color: var(--ink-2); font-size: 11.5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.export-chip:hover { background: var(--glass-hover); color: var(--ink-1); }
+.export-chip.on {
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  border-color: transparent; font-weight: 600;
+}
+.export-toggle-row {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 12px; border-radius: var(--r-item);
-  background: var(--glass-card); border: 0.5px solid var(--rim-card);
-  cursor: pointer; color: var(--ink-1); text-align: left;
+  padding: 8px 10px; border-radius: var(--r-item);
+  background: var(--glass-well); border: 0.5px solid var(--rim-card);
+  margin-bottom: 8px; font-size: var(--text-sm); color: var(--ink-1); cursor: pointer;
 }
-.preset-item:hover { background: var(--glass-hover); border-color: var(--ink-2); }
-.preset-item b { display: block; font-size: 12.5px; font-weight: 600; }
-.preset-item span { font-size: 11px; color: var(--ink-2); }
+.export-toggle-row:hover { background: var(--glass-hover); }
+.glass-switch {
+  position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+}
+.glass-switch input {
+  position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
+}
+.glass-switch-track {
+  width: 34px; height: 19px; padding: 2px;
+  border-radius: var(--r-pill);
+  background: var(--glass-well);
+  border: 0.5px solid var(--rim-outer);
+  display: flex; align-items: center;
+}
+.glass-switch-thumb {
+  width: 13px; height: 13px; border-radius: var(--r-pill);
+  background: var(--ink-3);
+  transform: translateX(0);
+}
+.glass-switch input:checked + .glass-switch-track {
+  background: var(--glass-pill-on-bg);
+  border-color: transparent;
+}
+.glass-switch input:checked + .glass-switch-track .glass-switch-thumb {
+  background: var(--glass-pill-on-fg);
+  transform: translateX(15px);
+}
+.export-cta { width: 100%; height: 36px; justify-content: center; font-size: 13px; font-weight: 600; margin-top: 6px; }
 
 .toast {
   position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
@@ -574,7 +785,7 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
     max-height: 332px;
     border-radius: var(--r-surface);
   }
-  .resize-e, .resize-s, .resize-se { display: none !important; }
+  .resize-n, .resize-s, .resize-w, .resize-e, .resize-nw, .resize-ne, .resize-sw, .resize-se { display: none !important; }
 }
 </style>
 </head>
@@ -582,7 +793,7 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 
 <!-- TOP-LEFT: Library Anchor / Return to Recent Asset -->
 <div class="float-cap cap-left">
-  <button class="btn primary" id="libAnchorBtn" type="button">返回编辑 →</button>
+  <button class="btn hero-pill" id="libAnchorBtn" type="button">返回编辑 →</button>
 </div>
 
 <!-- TOP-RIGHT: Import + Export + Simple Mode + Theme -->
@@ -603,11 +814,13 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
       <div class="lib-filters" id="libFilters"></div>
       <div style="display:inline-flex;align-items:center;gap:8px;margin-left:auto;">
         <div id="batchStatusBar" class="hide" style="display:inline-flex;align-items:center;gap:8px;">
+          <button class="btn hero-pill" id="libBatchEditBtn" type="button">批量操作</button>
           <span class="mono" id="batchCountText" style="font-size:11.5px;color:var(--ink-2);"></span>
         </div>
-        <button class="btn" id="toggleBatchBtn" type="button" style="height:29px;padding:0 14px;border:1.5px solid var(--ink-1);color:var(--ink-1);font-weight:600;">多选</button>
+        <button class="btn batch-toggle" id="toggleBatchBtn" type="button">多选</button>
       </div>
     </div>
+    <div class="lib-storage-bar" id="libStorageBar"></div>
     <div class="asset-grid" id="assetGrid"></div>
   </div>
 </section>
@@ -619,8 +832,18 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
       <canvas id="photoCanvas" width="1140" height="760"></canvas>
       <div class="crop-grid" id="cropGrid"></div>
     </div>
+    <div class="crop-overlay" id="cropOverlay">
+      <div class="crop-box" id="cropBox">
+        <div class="crop-h" data-h="nw"></div><div class="crop-h" data-h="n"></div><div class="crop-h" data-h="ne"></div>
+        <div class="crop-h" data-h="w"></div><div class="crop-h" data-h="e"></div>
+        <div class="crop-h" data-h="sw"></div><div class="crop-h" data-h="s"></div><div class="crop-h" data-h="se"></div>
+      </div>
+    </div>
     <div class="compare-tag" id="compareTag">原图预览</div>
   </section>
+
+  <!-- Top-Center Adaptive Filmstrip (Only shown in Batch/Multi-Sync Mode) -->
+  <div class="top-filmstrip" id="topFilmstrip"></div>
 
   <!-- Bottom Floating Capsule: Prev/Next + EXIF + Continuous View Zoom + Compare + Reset -->
   <div class="bottom-dock">
@@ -633,6 +856,7 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
     <button class="btn icon-only mono" id="zoomInBtn" type="button" title="放大观看 (+)">+</button>
     <span class="dock-sep"></span>
     <button class="btn" id="compareBtn" type="button">对比</button>
+    <button class="btn" id="syncAllBtn" type="button" title="开启后，右侧任意调色都将一键同步到全部照片">全选</button>
     <button class="btn" id="resetBtn" type="button">重置</button>
   </div>
 
@@ -652,15 +876,16 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
         </span>
         <span class="collapse-ind">×</span>
       </div>
-      <button class="tool-switcher" id="toolSwitcherBtn" type="button" title="点击展开/切换功能">
-        <span id="activeToolTitle">光影与色彩</span>
-        <span class="collapse-ind" id="toolSwitchInd">▾</span>
-      </button>
-      <div class="tool-dropdown" id="toolDropdown"></div>
+      <div class="tool-tabs" id="toolTabs" role="tablist" aria-label="功能切换"></div>
       <div class="panel-body" id="rightPanelBody"></div>
       <div class="panel-foot" id="rightPanelFoot" style="display:none;"></div>
-      <div class="resize-e" id="resizeE" title="拖拽调节宽度"></div>
+      <div class="resize-n" id="resizeN" title="拖拽调节上边界与高度"></div>
       <div class="resize-s" id="resizeS" title="拖拽调节高度"></div>
+      <div class="resize-w" id="resizeW" title="拖拽调节左边界与宽度"></div>
+      <div class="resize-e" id="resizeE" title="拖拽调节宽度"></div>
+      <div class="resize-nw" id="resizeNW" title="拖拽调节大小"></div>
+      <div class="resize-ne" id="resizeNE" title="拖拽调节大小"></div>
+      <div class="resize-sw" id="resizeSW" title="拖拽调节大小"></div>
       <div class="resize-se" id="resizeSE" title="拖拽调节宽高"></div>
     </aside>
   </div>
@@ -678,25 +903,66 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 <!-- Export Modal -->
 <div class="modal-mask" id="exportModal">
   <div class="modal">
-    <h3>导出</h3>
+    <button class="modal-close-x" id="closeModalBtn" type="button" title="关闭 (Esc)" aria-label="关闭导出窗口">✕</button>
+    <h3>导出成品</h3>
     <p>原片与当前调色参数保留在素材库中，导出会生成新的成品文件。</p>
-    <div class="preset-list">
-      <button class="preset-item" data-export="jpg">
-        <div><b>JPG 图片</b><span>高画质 92% · 体积小，适合分享</span></div>
-        <span class="mono">JPG</span>
-      </button>
-      <button class="preset-item" data-export="png">
-        <div><b>PNG 无损图</b><span>原始画质无压缩 · 完整保留细节</span></div>
-        <span class="mono">PNG</span>
-      </button>
-      <button class="preset-item" data-export="lut">
-        <div><b>保存为调色滤镜</b><span>将当前色彩调整保存为标准 .cube 滤镜文件</span></div>
-        <span class="mono">.CUBE</span>
-      </button>
+    <div class="export-section">
+      <div class="export-label"><span>导出格式</span><span class="mono" id="exportFmtHint">JPG 高画质</span></div>
+      <div class="export-chips" id="exportFmtChips">
+        <button class="export-chip on" data-fmt="jpg" type="button">JPG</button>
+        <button class="export-chip" data-fmt="png" type="button">PNG 无损</button>
+        <button class="export-chip" data-fmt="tiff" type="button">TIFF 16-bit</button>
+        <button class="export-chip" data-fmt="webp" type="button">WebP</button>
+        <button class="export-chip" data-fmt="lut" type="button">.cube 3D LUT</button>
+      </div>
     </div>
-    <div style="display:flex; justify-content:flex-end;">
-      <button class="btn" id="closeModalBtn" type="button">关闭</button>
+    <div class="export-section" id="exportQualitySection">
+      <div class="export-label"><span>压缩画质</span><span class="mono" id="exportQualityVal">92% · 推荐高画质</span></div>
+      <div class="slider-wrap no-center">
+        <input class="weare-slider" type="range" id="exportQualityRange" min="60" max="100" value="92">
+      </div>
     </div>
+    <div class="export-section" id="exportLutSizeSection" style="display:none;">
+      <div class="export-label"><span>LUT 网格精度</span><span class="mono">空间特效不写入 LUT</span></div>
+      <div class="export-chips" id="exportLutSizeChips">
+        <button class="export-chip on" data-lut-size="33" type="button">33³ 标准 (快速通用)</button>
+        <button class="export-chip" data-lut-size="65" type="button">65³ 专业 (影视级)</button>
+      </div>
+    </div>
+    <div class="export-section" id="exportScaleSection">
+      <div class="export-label"><span>输出尺寸</span><span class="mono" id="exportDimHint">原图尺寸</span></div>
+      <div class="export-chips" id="exportScaleChips">
+        <button class="export-chip on" data-scale="orig" type="button">原图</button>
+        <button class="export-chip" data-scale="4096" type="button">长边 4096</button>
+        <button class="export-chip" data-scale="2048" type="button">长边 2048</button>
+        <button class="export-chip" data-scale="1080" type="button">长边 1080</button>
+      </div>
+    </div>
+    <div class="export-section" id="exportColorSection">
+      <div class="export-label"><span>色彩空间</span></div>
+      <div class="export-chips" id="exportColorChips">
+        <button class="export-chip on" data-cs="srgb" type="button">sRGB</button>
+        <button class="export-chip" data-cs="p3" type="button">Display P3</button>
+        <button class="export-chip" data-cs="adobergb" type="button">Adobe RGB</button>
+      </div>
+    </div>
+    <div id="exportToggles">
+      <label class="export-toggle-row">
+        <span>保留相机 EXIF 拍摄信息</span>
+        <span class="glass-switch">
+          <input type="checkbox" id="exportKeepExif" checked>
+          <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+        </span>
+      </label>
+      <label class="export-toggle-row">
+        <span>附带当前 EXIF 画框 / 水印</span>
+        <span class="glass-switch">
+          <input type="checkbox" id="exportWithFrame" checked>
+          <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+        </span>
+      </label>
+    </div>
+    <button class="btn primary export-cta" id="confirmExportBtn" type="button">开始导出</button>
   </div>
 </div>
 
@@ -707,12 +973,12 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
    1. 6 EQUAL TOOLS + PER-ASSET PERSISTENT RECIPES
    ========================================================================== */
 const TOOLS = [
-  { id: "color",  title: "光影与色彩" },
-  { id: "lut",    title: "风格 · LUT" },
-  { id: "detail", title: "细节与光学" },
-  { id: "mask",   title: "局部蒙版" },
-  { id: "crop",   title: "构图与几何" },
-  { id: "frame",  title: "画框与水印" }
+  { id: "color",  title: "光影与色彩", short: "光影色彩", simple: "调亮暗和颜色", simpleShort: "调亮调色", purpose: "调整画面明暗层次、冷暖白平衡、曲线与色彩氛围" },
+  { id: "lut",    title: "风格 · LUT", short: "风格 LUT", simple: "一键调色滤镜", simpleShort: "一键滤镜", purpose: "套用或导出 .cube 电影感/胶片风格滤镜" },
+  { id: "detail", title: "细节与光学", short: "细节光学", simple: "变清晰与降噪", simpleShort: "清晰降噪", purpose: "增强边缘锐度、去雾、降噪、颗粒与暗角控制" },
+  { id: "mask",   title: "局部蒙版",   short: "局部蒙版", simple: "只修局部区域", simpleShort: "局部精修", purpose: "通过画笔、渐变或亮度颜色选区做局部明暗色彩调整" },
+  { id: "crop",   title: "构图与几何", short: "构图几何", simple: "裁剪与拉正",   simpleShort: "裁剪拉正", purpose: "调整画幅比例、拉直水平线、旋转与翻转" },
+  { id: "frame",  title: "画框与水印", short: "画框水印", simple: "加参数边框",   simpleShort: "参数画框", purpose: "自动读取相机 EXIF 参数生成极简白边或胶片画框" }
 ];
 
 const DEFAULT_RECIPE = () => ({
@@ -722,7 +988,7 @@ const DEFAULT_RECIPE = () => ({
   lut: "neutral", lutStrength: 80,
   sharpen: 0, dehaze: 0, denoise: 0, grain: 0, vignette: 0,
   maskType: "none", maskExp: -35, maskTemp: 0,
-  cropRatio: "orig", straighten: 0, rotate90: 0, flipH: false,
+  cropRatio: "orig", cropRect: { x0: 0, y0: 0, x1: 1, y1: 1 }, customRatioW: 16, customRatioH: 9, straighten: 0, rotate90: 0, flipH: false,
   frameStyle: "none"
 });
 
@@ -761,25 +1027,39 @@ const LUTS = [
   { id: "golden",  code: "G4", name: "胶片暖阳 Golden 400", fn: (r,g,b)=>[r*1.08+6, g*1.02+2, b*0.88-4] },
   { id: "classic", code: "CN", name: "富士负片 Classic Neg",fn: (r,g,b)=>[r*1.04-2, g*0.99+3, b*0.95+5] },
   { id: "cine",    code: "CT", name: "青橙电影 Cine Teal",  fn: (r,g,b)=>{ const l=(r+g+b)/765; return [r+(l-0.4)*26, g+(0.5-Math.abs(l-0.5))*8, b+(0.55-l)*28]; } },
-  { id: "airy",    code: "AI", name: "日系清透 Airy",       fn: (r,g,b)=>[r*0.94+14, g*0.97+15, b*1.02+18] },
+  { id: "airy",    code: "AR", name: "日系清透 Airy",       fn: (r,g,b)=>[r*0.94+14, g*0.97+15, b*1.02+18] },
   { id: "mono",    code: "M4", name: "银盐黑白 Mono 400",   fn: (r,g,b)=>{ const y=0.299*r+0.587*g+0.114*b; const c=(y-128)*1.18+128; return [c,c,c]; } }
 ];
 
 let ASSETS = [
-  { id: "alpine", name: "DSC04821.ARW", fmt: "RAW",  mp: 33, time: "today", timeLabel: "今天", cam: "SONY A7M4",  lens: "35mm · f/1.8 · 1/1250s · ISO 100", scene: "alpine" },
-  { id: "night",  name: "L1002914.DNG", fmt: "RAW",  mp: 60, time: "today", timeLabel: "今天", cam: "LEICA Q3",   lens: "28mm · f/1.7 · 1/125s · ISO 800",  scene: "night" },
-  { id: "coast",  name: "DSCF8812.RAF", fmt: "RAW",  mp: 40, time: "week",  timeLabel: "本周", cam: "FUJI X-T5",  lens: "23mm · f/2.0 · 1/2000s · ISO 160", scene: "coast" },
-  { id: "arch",   name: "IMG_3902.HEIF",fmt: "HEIF", mp: 12, time: "month", timeLabel: "本月", cam: "IPHONE 16P", lens: "24mm · f/1.8 · 1/640s · ISO 64",   scene: "arch" },
-  { id: "street", name: "R0001420.JPG", fmt: "JPG",  mp: 24, time: "week",  timeLabel: "本周", cam: "RICOH GR3",  lens: "28mm · f/2.8 · 1/500s · ISO 200",  scene: "street" }
+  { id: "alpine", name: "DSC04821.ARW", fmt: "RAW",  mp: 33, dims: "7008×4672", bytes: 40265318,  time: "today", timeLabel: "今天", cam: "SONY A7M4",  lens: "35mm · f/1.8 · 1/1250s · ISO 100", scene: "alpine" },
+  { id: "night",  name: "L1002914.DNG", fmt: "RAW",  mp: 60, dims: "9520×6336", bytes: 76126617,  time: "today", timeLabel: "今天", cam: "LEICA Q3",   lens: "28mm · f/1.7 · 1/125s · ISO 800",  scene: "night" },
+  { id: "coast",  name: "DSCF8812.RAF", fmt: "RAW",  mp: 40, dims: "7728×5152", bytes: 46242201,  time: "week",  timeLabel: "本周", cam: "FUJI X-T5",  lens: "23mm · f/2.0 · 1/2000s · ISO 160", scene: "coast" },
+  { id: "arch",   name: "IMG_3902.HEIF",fmt: "HEIF", mp: 12, dims: "4032×3024", bytes: 8598323,   time: "month", timeLabel: "本月", cam: "IPHONE 16P", lens: "24mm · f/1.8 · 1/640s · ISO 64",   scene: "arch" },
+  { id: "street", name: "R0001420.JPG", fmt: "JPG",  mp: 24, dims: "6000×4000", bytes: 13107200,  time: "week",  timeLabel: "本周", cam: "RICOH GR3",  lens: "28mm · f/2.8 · 1/500s · ISO 200",  scene: "street" }
 ];
 
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return "0 MB";
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return gb.toFixed(2) + " GB";
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 0.1) return mb.toFixed(1) + " MB";
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+function totalLibraryBytes() {
+  return ASSETS.reduce((sum, a) => sum + (a.bytes || 0), 0);
+}
+
 const RATIOS = [
+  { id: "free", label: "自由",   ratio: null },
   { id: "orig", label: "原比例", ratio: null },
   { id: "1:1",  label: "1:1",    ratio: 1 },
   { id: "4:3",  label: "4:3",    ratio: 4/3 },
   { id: "3:2",  label: "3:2",    ratio: 3/2 },
   { id: "16:9", label: "16:9",   ratio: 16/9 },
-  { id: "4:5",  label: "4:5",    ratio: 4/5 }
+  { id: "4:5",  label: "4:5",    ratio: 4/5 },
+  { id: "9:16", label: "9:16",   ratio: 9/16 }
 ];
 
 const recipes = {};
@@ -794,7 +1074,10 @@ const app = {
   panelCollapsed: false,   // Default: expanded floating tool panel
   toolMenuOpen: true,      // Default: tool switcher list open
   filterFmt: "all", filterMinMp: "", filterMaxMp: "", filterTime: "all",
-  batchMode: false, selectedIds: new Set(),
+  batchMode: false, selectedIds: new Set(), focusedLibId: null,
+  filmstripCollapsed: true,
+  editorScopeIds: null,
+  editorSelectedIds: new Set(),
   clipboardRecipe: null,
   simpleMode: false, comparing: false,
   viewZoom: 1,
@@ -806,8 +1089,28 @@ const curRecipe = () => recipes[app.activeAssetId];
 const curAsset = () => ASSETS.find(a => a.id === app.activeAssetId) || ASSETS[0];
 
 function isRecipeModified(r) {
+  if (!r) return false;
   const d = DEFAULT_RECIPE();
-  return Object.keys(d).some(k => r[k] !== d[k]);
+  for (const k of Object.keys(d)) {
+    if (k === "customRatioW" || k === "customRatioH") continue;
+    if (k === "cropRect") {
+      const c = r.cropRect;
+      if (c && (Math.abs(c.x0) > 0.002 || Math.abs(c.y0) > 0.002 || Math.abs(c.x1 - 1) > 0.002 || Math.abs(c.y1 - 1) > 0.002)) return true;
+      continue;
+    }
+    if (k === "lut") {
+      const lv = r.lut || "neutral";
+      if (lv !== "neutral" && lv !== "lc.color") return true;
+      continue;
+    }
+    if (k === "lutStrength") {
+      const lv = r.lut || "neutral";
+      if (lv !== "neutral" && lv !== "lc.color" && r.lutStrength !== 100 && r.lutStrength !== d.lutStrength) return true;
+      continue;
+    }
+    if (r[k] !== d[k]) return true;
+  }
+  return false;
 }
 
 /* ==========================================================================
@@ -881,8 +1184,16 @@ function loadActiveAssetToSource() {
     sourceCanvas.width = 1140; sourceCanvas.height = 760;
     drawProceduralScene(srcCtx, 1140, 760, asset.scene);
   }
-  document.getElementById("exifStrip").innerHTML = `<b>${asset.cam}</b> · ${asset.lens}`;
+  renderExif();
   renderPhoto();
+}
+function renderExif() {
+  const asset = curAsset();
+  if (!asset) return;
+  const totalBytes = totalLibraryBytes();
+  const pct = totalBytes > 0 && asset.bytes ? ((asset.bytes / totalBytes) * 100).toFixed(1) : "0";
+  const sizeStr = asset.bytes ? ` · ${asset.dims || (asset.mp + "MP")} · ${formatBytes(asset.bytes)} (${pct}%)` : "";
+  document.getElementById("exifStrip").innerHTML = `<b>${asset.cam}</b> · ${asset.lens}${sizeStr}`;
 }
 
 function applyRecipeToPixel(r, g, b, nx, ny, rec, lutObj) {
@@ -936,9 +1247,29 @@ function applyRecipeToPixel(r, g, b, nx, ny, rec, lutObj) {
       r = r * mExp + rec.maskTemp * 0.35 * m; g *= mExp; b = b * mExp - rec.maskTemp * 0.35 * m;
     }
   }
-  if (lutObj && lutObj.id !== "neutral" && rec.lutStrength > 0) {
-    const [lr, lg, lb] = lutObj.fn(r, g, b);
-    const t = rec.lutStrength / 100;
+  if (rec.lut && rec.lut !== "neutral" && rec.lut !== "lc.color" && rec.lutStrength > 0) {
+    let lr = r, lg = g, lb = b;
+    if (lutObj && lutObj.fn) {
+      [lr, lg, lb] = lutObj.fn(r, g, b);
+    } else if (rec.lut.startsWith("lc.bw") || rec.lut === "lc.mono") {
+      const y = 0.299*r + 0.587*g + 0.114*b;
+      const c = rec.lut === "lc.bw.soft" ? (y - 128) * 0.9 + 132 : (y - 128) * 1.16 + 128;
+      lr = rec.lut === "lc.bw.sepia" ? c * 1.08 : c;
+      lg = rec.lut === "lc.bw.sepia" ? c * 0.98 : c;
+      lb = rec.lut === "lc.bw.sepia" ? c * 0.82 : c;
+    } else if (rec.lut.startsWith("lc.cine")) {
+      const l = (r + g + b) / 765;
+      lr = r + (l - 0.38) * 28; lg = g + (0.5 - Math.abs(l - 0.5)) * 10; lb = b + (0.55 - l) * 30;
+    } else if (rec.lut.startsWith("lc.film")) {
+      lr = r * 1.07 + 6; lg = g * 1.01 + 2; lb = b * 0.89 - 2;
+    } else if (rec.lut.startsWith("lc.muted")) {
+      const y = 0.299*r + 0.587*g + 0.114*b;
+      lr = y + (r - y) * 0.72 + 10; lg = y + (g - y) * 0.75 + 10; lb = y + (b - y) * 0.78 + 12;
+    } else if (rec.lut === "lc.vivid" || rec.lut === "lc.landscape") {
+      const y = 0.299*r + 0.587*g + 0.114*b;
+      lr = y + (r - y) * 1.24; lg = y + (g - y) * 1.22; lb = y + (b - y) * 1.25;
+    }
+    const t = Math.min(2, rec.lutStrength / 100);
     r += (lr - r) * t; g += (lg - g) * t; b += (lb - b) * t;
   }
   if (rec.vignette > 0 && nx !== null) {
@@ -965,16 +1296,18 @@ function renderPhoto() {
   const sw = sourceCanvas.width, sh = sourceCanvas.height;
   const swapped = (Math.abs(rec.rotate90) % 180) === 90;
   const bw = swapped ? sh : sw, bh = swapped ? sw : sh;
-  const rObj = RATIOS.find(r => r.id === rec.cropRatio);
-  let cw = bw, ch = bh;
-  if (rObj && rObj.ratio) {
-    if (bw / bh > rObj.ratio) cw = Math.round(bh * rObj.ratio);
-    else ch = Math.round(bw / rObj.ratio);
-  }
+  const cr = rec.cropRect || { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const isCropping = !app.panelCollapsed && app.activeTool === "crop";
+  const rx0 = isCropping ? 0 : cr.x0;
+  const ry0 = isCropping ? 0 : cr.y0;
+  const rx1 = isCropping ? 1 : cr.x1;
+  const ry1 = isCropping ? 1 : cr.y1;
+  const cw = Math.max(24, Math.round((rx1 - rx0) * bw));
+  const ch = Math.max(24, Math.round((ry1 - ry0) * bh));
 
   offCanvas.width = cw; offCanvas.height = ch;
   offCtx.save();
-  offCtx.translate(cw / 2, ch / 2);
+  offCtx.translate(bw / 2 - rx0 * bw, bh / 2 - ry0 * bh);
   const rad = (rec.rotate90 + rec.straighten) * Math.PI / 180;
   const sZoom = rec.straighten !== 0 ? 1 + Math.abs(Math.sin(rec.straighten * Math.PI / 180)) * 0.45 : 1;
   offCtx.scale(rec.flipH ? -sZoom : sZoom, sZoom);
@@ -1138,13 +1471,30 @@ function renderAssetGrid() {
   batchBar.classList.toggle("hide", !app.batchMode);
   const toggleBtn = document.getElementById("toggleBatchBtn");
   toggleBtn.classList.toggle("primary", app.batchMode);
-  toggleBtn.textContent = app.batchMode ? "完成多选" : "多选";
-  document.getElementById("batchCountText").textContent = `已选 ${app.selectedIds.size} 项（右键批量操作）`;
+  toggleBtn.textContent = app.batchMode ? "取消" : "多选";
+  const batchBtn = document.getElementById("libBatchEditBtn");
+  if (batchBtn) batchBtn.disabled = app.selectedIds.size === 0;
+  document.getElementById("batchCountText").textContent = `已选 ${app.selectedIds.size} 项`;
 
   const grid = document.getElementById("assetGrid");
   grid.className = "asset-grid" + (app.batchMode ? " batch-on" : "");
   grid.innerHTML = "";
   const list = getFilteredAssets();
+  const storageBar = document.getElementById("libStorageBar");
+  const listBytes = list.reduce((s, a) => s + (a.bytes || 0), 0);
+  const allBytes = totalLibraryBytes();
+  const fmtSums = {};
+  list.forEach(a => { fmtSums[a.fmt] = (fmtSums[a.fmt] || 0) + (a.bytes || 0); });
+  const fmtBreakdown = Object.entries(fmtSums)
+    .sort((a, b) => b[1] - a[1])
+    .map(([fmt, b]) => `${fmt} ${listBytes > 0 ? ((b / listBytes) * 100).toFixed(0) : 0}% (${formatBytes(b)})`)
+    .join(" · ");
+  const listPctOfAll = allBytes > 0 ? ((listBytes / allBytes) * 100).toFixed(1) : "0.0";
+  storageBar.innerHTML = `
+    <span>当前显示 <b>${list.length}</b> 张 · 共 <b>${formatBytes(listBytes)}</b>${list.length !== ASSETS.length ? `（占总库 ${listPctOfAll}%）` : ""}</span>
+    <span class="lib-storage-breakdown">${fmtBreakdown || "暂无体积数据"}</span>
+  `;
+
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;padding:60px 0;text-align:center;color:var(--ink-3);">无匹配素材</div>`;
     return;
@@ -1152,17 +1502,25 @@ function renderAssetGrid() {
 
   list.forEach(asset => {
     const rec = recipes[asset.id];
+    const isCurrent = asset.id === app.activeAssetId;
+    const pct = allBytes > 0 && asset.bytes ? ((asset.bytes / allBytes) * 100).toFixed(1) : "0.0";
     const tile = document.createElement("div");
-    tile.className = "asset-tile" + (isRecipeModified(rec) ? " edited" : "") + (app.selectedIds.has(asset.id) ? " selected" : "");
+    tile.className = "asset-tile"
+      + (isRecipeModified(rec) ? " edited" : "")
+      + (app.selectedIds.has(asset.id) ? " selected" : "")
+      + (!app.batchMode && app.focusedLibId === asset.id ? " focused" : "")
+      + (isCurrent ? " is-current" : "");
     tile.innerHTML = `
       <div class="asset-thumb-box">
         <canvas width="300" height="200"></canvas>
         <span class="asset-check">${app.selectedIds.has(asset.id) ? "✓" : ""}</span>
-        <span class="asset-edited-dot"></span>
+        ${isCurrent ? `<span class="asset-current-badge">当前编辑</span>` : ""}
+        ${isRecipeModified(rec) ? `<span class="asset-edited-tag">已处理</span>` : ""}
+        <span class="asset-hover-hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>${app.batchMode ? "双击批量" : "双击进入"}</span>
       </div>
       <div class="asset-meta">
-        <span class="asset-name">${asset.name}</span>
-        <span class="asset-sub">${asset.fmt} · ${asset.timeLabel}</span>
+        <span class="asset-name"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${asset.name}</span></span>
+        <span class="asset-sub">${asset.fmt} · ${formatBytes(asset.bytes)} (${pct}%)</span>
       </div>
     `;
     const tc = tile.querySelector("canvas"), tctx = tc.getContext("2d");
@@ -1171,8 +1529,26 @@ function renderAssetGrid() {
       tc.width = src.width;
       tc.height = src.height;
       tctx.drawImage(src, 0, 0);
+    } else if (asset.nativeId && nativeThumbCache[asset.nativeId]) {
+      const src = nativeThumbCache[asset.nativeId];
+      tc.width = src.width;
+      tc.height = src.height;
+      tctx.drawImage(src, 0, 0);
     } else {
       drawProceduralScene(tctx, 300, 200, asset.scene);
+      if (asset.nativeId && window.__TAURI__?.core?.invoke && !nativeThumbPending.has(asset.nativeId)) {
+        nativeThumbPending.add(asset.nativeId);
+        window.__TAURI__.core.invoke("get_thumbnail", { id: asset.nativeId }).then((dataUrl) => {
+          const img = new Image();
+          img.onload = () => {
+            nativeThumbCache[asset.nativeId] = img;
+            nativeThumbPending.delete(asset.nativeId);
+            renderAssetGrid();
+          };
+          img.onerror = () => nativeThumbPending.delete(asset.nativeId);
+          img.src = dataUrl;
+        }).catch(() => nativeThumbPending.delete(asset.nativeId));
+      }
     }
 
     const tw = tc.width, th = tc.height;
@@ -1189,12 +1565,28 @@ function renderAssetGrid() {
       tctx.putImageData(img, 0, 0);
     }
 
+    let clickTimer = null;
     tile.addEventListener("click", () => {
       if (app.batchMode) {
-        if (app.selectedIds.has(asset.id)) app.selectedIds.delete(asset.id);
-        else app.selectedIds.add(asset.id);
-        renderAssetGrid();
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => {
+          if (app.selectedIds.has(asset.id)) app.selectedIds.delete(asset.id);
+          else app.selectedIds.add(asset.id);
+          renderAssetGrid();
+        }, 210);
       } else {
+        app.focusedLibId = asset.id;
+        renderAssetGrid();
+      }
+    });
+    tile.addEventListener("dblclick", () => {
+      clearTimeout(clickTimer);
+      if (app.batchMode) {
+        app.selectedIds.add(asset.id);
+        enterBatchEditor(Array.from(app.selectedIds));
+      } else {
+        app.editorScopeIds = null;
+        app.editorSelectedIds = new Set([asset.id]);
         openEditorForAsset(asset.id);
       }
     });
@@ -1206,7 +1598,8 @@ function renderAssetGrid() {
         ? Array.from(app.selectedIds)
         : [asset.id];
       showContextMenu(e.clientX, e.clientY, [
-        { label: "打开编辑", action: () => openEditorForAsset(asset.id) },
+        { label: "打开编辑", action: () => { app.editorScopeIds = null; app.editorSelectedIds = new Set([asset.id]); openEditorForAsset(asset.id); } },
+        { label: "批量操作", disabled: targetIds.length < 1, action: () => enterBatchEditor(targetIds) },
         { label: app.batchMode ? "退出多选模式" : "多选模式", action: () => {
           app.batchMode = !app.batchMode;
           if (!app.batchMode) app.selectedIds.clear();
@@ -1246,48 +1639,70 @@ function renderAssetGrid() {
    ========================================================================== */
 function renderRightInspector() {
   const dock = document.getElementById("inspectorDock");
-  const dropdown = document.getElementById("toolDropdown");
+  const toolTabs = document.getElementById("toolTabs");
   const body = document.getElementById("rightPanelBody");
   const foot = document.getElementById("rightPanelFoot");
-  const activeTitleEl = document.getElementById("activeToolTitle");
-  const switchInd = document.getElementById("toolSwitchInd");
   const rec = curRecipe();
 
   dock.classList.toggle("collapsed", app.panelCollapsed);
 
-  const curTool = TOOLS.find(t => t.id === app.activeTool);
-  activeTitleEl.textContent = curTool.title;
-  switchInd.textContent = app.toolMenuOpen ? "▴" : "▾";
-
-  // Tier 2 Dropdown: 6 Flat Tools (Detail always stays underneath!)
-  dropdown.classList.toggle("on", app.toolMenuOpen);
-  dropdown.innerHTML = "";
-  if (app.toolMenuOpen) {
-    const list = document.createElement("div"); list.className = "nav-list";
-    TOOLS.filter(tool => tool.id !== app.activeTool).forEach(tool => {
-      const b = document.createElement("button");
-      b.className = "nav-row";
-      b.innerHTML = `<span>${tool.title}</span><span class="row-ind"></span>`;
-      b.addEventListener("click", () => {
-        app.activeTool = tool.id;
-        app.toolMenuOpen = false;
-        syncEditor();
-      });
-      list.appendChild(b);
+  // Tier 2 (3x2 Text Grid): All 6 Tools Directly Visible & Clickable
+  toolTabs.innerHTML = "";
+  TOOLS.forEach(tool => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tool-tab" + (tool.id === app.activeTool ? " on" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", tool.id === app.activeTool ? "true" : "false");
+    btn.innerHTML = `<span>${app.simpleMode ? tool.simpleShort : tool.short}</span><span class="row-ind"></span>`;
+    btn.addEventListener("click", () => {
+      if (app.activeTool === "crop" && tool.id !== "crop") {
+        syncCropToNative();
+        scheduleRender();
+      }
+      app.activeTool = tool.id;
+      syncEditor();
     });
-    dropdown.appendChild(list);
-  }
+    btn.addEventListener("mouseenter", () => {
+      showTermBubble(btn, { pro: tool.title, simple: tool.simple, purpose: tool.purpose });
+    });
+    btn.addEventListener("mouseleave", hideTermBubble);
+    toolTabs.appendChild(btn);
+  });
 
   // Tier 3: Active Tool Detailed Controls (Always rendered below)
   body.innerHTML = "";
   body.className = "panel-body" + (app.simpleMode ? " global-simple" : "");
   foot.innerHTML = ""; foot.style.display = "none";
-  document.getElementById("cropGrid").classList.toggle("on", !app.panelCollapsed && app.activeTool === "crop");
+  document.getElementById("cropGrid").classList.toggle("on", false);
+  const cropOverlayEl = document.getElementById("cropOverlay");
+  if (cropOverlayEl) {
+    const onCrop = !app.panelCollapsed && app.activeTool === "crop";
+    cropOverlayEl.classList.toggle("on", onCrop);
+    if (onCrop) updateCropBoxUI();
+  }
 
   if (app.activeTool === "color") {
     const hb = document.createElement("div"); hb.className = "hist-box";
-    hb.innerHTML = `<div class="hist-head"><span>直方图</span><span class="mono">32-bit</span></div><canvas id="histCanvas" width="210" height="52"></canvas>`;
+    hb.innerHTML = `<div class="hist-head"><span>直方图</span><div style="display:flex;align-items:center;gap:6px;"><button class="chip" id="autoDevelopBtn" type="button" style="height:20px;padding:0 8px;font-size:10px;">一键自动</button><span class="mono">32-bit</span></div></div><canvas id="histCanvas" width="210" height="52"></canvas>`;
     body.appendChild(hb);
+    hb.querySelector("#autoDevelopBtn")?.addEventListener("click", async () => {
+      if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
+        try {
+          const dto = await window.__TAURI__.core.invoke("auto_develop", { targetIds: getEditorTargetNativeIds() });
+          if (dto) {
+            applyDevelopDtoToRecipe(app.activeAssetId, dto);
+            syncLocalRecipesToSelected();
+            syncEditor();
+            const n = app.editorSelectedIds.size;
+            showToast(n > 1 ? `已自动优化选中的 ${n} 张照片` : "已自动优化曝光与白平衡");
+          }
+        } catch (err) { showToast(`自动优化失败：${err}`); }
+      } else {
+        rec.exposure = 12; rec.contrast = 15; rec.highlights = -25; rec.shadows = 20;
+        syncEditor(); showToast("已自动优化曝光与白平衡");
+      }
+    });
 
     COLOR_GROUPS.forEach(g => {
       const h = document.createElement("div"); h.className = "group-title"; h.textContent = g.title;
@@ -1341,22 +1756,76 @@ function renderRightInspector() {
   if (app.activeTool === "lut") {
     body.classList.add("flush");
     const list = document.createElement("div"); list.className = "flat-list";
-    LUTS.forEach(lut => {
+    const groupShort = (g) => ({ Basic: "BASE", Film: "FILM", Cinematic: "CINE", Muted: "MUTE", "B&W": "B&W" }[g] || (g || "LUT").slice(0, 5));
+    const activeLuts = nativeLutList.length ? nativeLutList : LUTS.map(l => ({ id: l.id, name: l.name, group: l.code, builtin: true }));
+    activeLuts.forEach(lut => {
       const b = document.createElement("button");
-      b.className = "flat-row" + (rec.lut === lut.id ? " on" : "");
-      b.innerHTML = `<div class="lut-row-left"><span class="lut-code">${lut.code}</span><span>${lut.name}</span></div><span class="row-ind"></span>`;
-      b.addEventListener("click", () => { rec.lut = lut.id; scheduleRender(); renderRightInspector(); });
+      const isActive = rec.lut === lut.id;
+      b.className = "flat-row" + (isActive ? " on" : "");
+      b.innerHTML = `<div class="lut-row-left"><span class="lut-code">${groupShort(lut.group)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${lut.name}</span></div><span class="row-ind"></span>`;
+      b.addEventListener("click", async () => {
+        rec.lut = lut.id;
+        if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
+          try {
+            const dto = await window.__TAURI__.core.invoke("apply_lut", { id: lut.id, amount: rec.lutStrength ?? 100, targetIds: getEditorTargetNativeIds() });
+            if (dto) {
+              applyDevelopDtoToRecipe(app.activeAssetId, dto);
+              syncLocalRecipesToSelected();
+            }
+          } catch (err) { showToast(`套用失败：${err}`); }
+        } else {
+          syncLocalRecipesToSelected();
+          scheduleRender();
+        }
+        renderRightInspector();
+      });
+      if (!lut.builtin) {
+        b.addEventListener("contextmenu", async (e) => {
+          e.preventDefault();
+          if (window.__TAURI__?.core?.invoke) {
+            try {
+              await window.__TAURI__.core.invoke("delete_lut", { id: lut.id });
+              await refreshNativeLuts();
+              renderRightInspector();
+              showToast(`已移除 LUT：${lut.name}`);
+            } catch (err) { showToast(`移除失败：${err}`); }
+          }
+        });
+      }
       list.appendChild(b);
+
+      if (isActive) {
+        const inlineBox = document.createElement("div");
+        inlineBox.className = "lut-inline-strength";
+        inlineBox.appendChild(createParamRow({
+          id: "lutStrength",
+          pro: "强度",
+          en: "Intensity",
+          simple: "滤镜浓淡",
+          purpose: "控制当前选中风格或 3D LUT 的混合浓度，100% 为标准强度",
+          min: 0, max: 200, def: 100, unit: "%", noCenter: true
+        }));
+        list.appendChild(inlineBox);
+      }
     });
     body.appendChild(list);
 
-    const sp = document.createElement("div"); sp.className = "section-pad"; sp.style.borderTop = "0.5px solid var(--divider)";
-    sp.appendChild(createParamRow({ id: "lutStrength", pro: "强度", en: "Intensity", simple: "滤镜浓淡", purpose: "控制风格配方对画面的影响程度，0% 为关闭", min: 0, max: 100, def: 80, unit: "%", noCenter: true }));
-    body.appendChild(sp);
-
     foot.style.display = "flex";
-    const exBtn = document.createElement("button"); exBtn.className = "btn"; exBtn.textContent = "导出 .cube LUT";
+    const impBtn = document.createElement("button"); impBtn.className = "btn"; impBtn.textContent = "导入 .cube";
+    impBtn.addEventListener("click", () => {
+      if (!window.__TAURI__?.core?.invoke) { showToast("请在桌面端直接拖入 .cube 文件或输入路径"); return; }
+      const p = window.prompt("输入 .cube 文件、文件夹或 .zip 压缩包路径（也可直接拖入窗口）：");
+      if (p && p.trim()) {
+        window.__TAURI__.core.invoke("import_cube_lut", { paths: [p.trim()] }).then(async () => {
+          await refreshNativeLuts();
+          renderRightInspector();
+          showToast("已导入 .cube 3D LUT");
+        }).catch(err => showToast(`导入失败：${err}`));
+      }
+    });
+    const exBtn = document.createElement("button"); exBtn.className = "btn"; exBtn.textContent = "导出 .cube";
     exBtn.addEventListener("click", exportCubeLut);
+    foot.appendChild(impBtn);
     foot.appendChild(exBtn);
     return;
   }
@@ -1367,40 +1836,92 @@ function renderRightInspector() {
   }
 
   if (app.activeTool === "mask") {
-    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "蒙版类型";
+    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "纯数学局部蒙版类型";
     body.appendChild(lbl);
     const mrow = document.createElement("div"); mrow.className = "chip-row";
-    [["none","关闭"],["linear","线性渐变"],["radial","径向聚光"],["sky","天空 AI"],["subject","主体 AI"]].forEach(([v, txt]) => {
+    [["none","关闭"],["brush","画笔"],["linear","线性渐变"],["radial","径向渐变"],["luma","亮度范围"],["color","颜色范围"]].forEach(([v, txt]) => {
       const b = document.createElement("button"); b.className = "chip" + (rec.maskType === v ? " on" : "");
       b.textContent = txt;
       b.addEventListener("click", () => { rec.maskType = v; scheduleRender(); renderRightInspector(); });
       mrow.appendChild(b);
     });
     body.appendChild(mrow);
-    body.appendChild(createParamRow({ id: "maskExp", pro: "局部曝光", en: "Mask Exp", simple: "选中区域明暗", purpose: "只压暗天空或只提亮主体，不影响画面其余部分", min: -100, max: 100, def: -35 }));
-    body.appendChild(createParamRow({ id: "maskTemp", pro: "局部色温", en: "Mask Temp", simple: "选中区域冷暖", purpose: "单独给天空加冷蓝，或给人物补暖光", min: -100, max: 100, def: 0 }));
+    body.appendChild(createParamRow({ id: "maskExp", pro: "局部曝光", en: "Mask Exp", simple: "选区明暗", purpose: "只调整画笔或渐变选区内的曝光，不影响画面其余部分", min: -100, max: 100, def: -35 }));
+    body.appendChild(createParamRow({ id: "maskTemp", pro: "局部色温", en: "Mask Temp", simple: "选区冷暖", purpose: "只调整选区内的冷暖色调", min: -100, max: 100, def: 0 }));
     return;
   }
 
   if (app.activeTool === "crop") {
-    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "比例";
+    const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "比例（选定后可在画布拖动四角或平移）";
     body.appendChild(lbl);
     const rg = document.createElement("div"); rg.className = "ratio-grid";
     RATIOS.forEach(r => {
       const b = document.createElement("button"); b.className = "ratio-btn" + (rec.cropRatio === r.id ? " on" : "");
       b.textContent = r.label;
-      b.addEventListener("click", () => { rec.cropRatio = r.id; scheduleRender(); renderRightInspector(); });
+      b.addEventListener("click", () => {
+        rec.cropRatio = r.id;
+        applyRatioToCropRect(rec, r.ratio);
+        updateCropBoxUI();
+        syncCropToNative();
+        scheduleRender();
+        renderRightInspector();
+      });
       rg.appendChild(b);
     });
     body.appendChild(rg);
-    body.appendChild(createParamRow({ id: "straighten", pro: "拉直", en: "Straighten", simple: "摆正地平线", purpose: "微调画面倾斜角度，把拍歪的海平面或建筑拉正", min: -15, max: 15, def: 0, unit: "°" }));
+
+    const clbl = document.createElement("div"); clbl.className = "filter-label"; clbl.style.marginTop = "8px"; clbl.textContent = "自定义比例 (宽 : 高)";
+    body.appendChild(clbl);
+    const crow = document.createElement("div"); crow.className = "crop-custom-row";
+    const wIn = document.createElement("input"); wIn.className = "crop-num"; wIn.type = "number"; wIn.min = "1"; wIn.max = "99"; wIn.value = rec.customRatioW || 16;
+    const sep = document.createElement("span"); sep.textContent = ":"; sep.style.color = "var(--ink-3)";
+    const hIn = document.createElement("input"); hIn.className = "crop-num"; hIn.type = "number"; hIn.min = "1"; hIn.max = "99"; hIn.value = rec.customRatioH || 9;
+    const applyCustom = document.createElement("button"); applyCustom.className = "btn"; applyCustom.style.height = "26px"; applyCustom.style.padding = "0 10px"; applyCustom.textContent = "应用";
+    applyCustom.addEventListener("click", () => {
+      const w = Math.max(1, Number(wIn.value) || 1);
+      const h = Math.max(1, Number(hIn.value) || 1);
+      rec.customRatioW = w; rec.customRatioH = h;
+      rec.cropRatio = "custom";
+      applyRatioToCropRect(rec, w / h);
+      updateCropBoxUI();
+      syncCropToNative();
+      scheduleRender();
+      renderRightInspector();
+    });
+    crow.append(wIn, sep, hIn, applyCustom);
+    body.appendChild(crow);
+
+    const strRow = createParamRow({ id: "straighten", pro: "拉直", en: "Straighten", simple: "摆正地平线", purpose: "微调画面倾斜角度，把拍歪的海平面或建筑拉正", min: -15, max: 15, def: 0, unit: "°" });
+    strRow.querySelector("input").addEventListener("change", () => syncCropToNative());
+    body.appendChild(strRow);
+
     const acts = document.createElement("div"); acts.className = "geo-actions";
     const r90 = document.createElement("button"); r90.className = "btn"; r90.textContent = "旋转 90°";
-    r90.addEventListener("click", () => { rec.rotate90 = (rec.rotate90 + 90) % 360; scheduleRender(); });
+    r90.addEventListener("click", () => { rec.rotate90 = (rec.rotate90 + 90) % 360; syncCropToNative(); scheduleRender(); });
     const flp = document.createElement("button"); flp.className = "btn"; flp.textContent = "水平翻转";
-    flp.addEventListener("click", () => { rec.flipH = !rec.flipH; scheduleRender(); });
-    acts.append(r90, flp);
+    flp.addEventListener("click", () => { rec.flipH = !rec.flipH; syncCropToNative(); scheduleRender(); });
+    const rstCrop = document.createElement("button"); rstCrop.className = "btn"; rstCrop.textContent = "重置";
+    rstCrop.addEventListener("click", () => {
+      rec.cropRatio = "orig"; rec.cropRect = { x0: 0, y0: 0, x1: 1, y1: 1 }; rec.straighten = 0; rec.rotate90 = 0; rec.flipH = false;
+      updateCropBoxUI(); syncCropToNative(); scheduleRender(); renderRightInspector();
+    });
+    acts.append(r90, flp, rstCrop);
     body.appendChild(acts);
+
+    foot.style.display = "flex";
+    const doneBtn = document.createElement("button");
+    doneBtn.className = "btn primary";
+    doneBtn.style.flex = "1";
+    doneBtn.textContent = "完成裁剪并应用";
+    doneBtn.addEventListener("click", async () => {
+      app.activeTool = "color";
+      await syncCropToNative();
+      scheduleRender();
+      syncEditor();
+      requestAnimationFrame(setFitView);
+      showToast("已应用裁剪与构图");
+    });
+    foot.appendChild(doneBtn);
     return;
   }
 
@@ -1514,9 +2035,10 @@ function createParamRow(item) {
     slider.value = v;
     valEl.textContent = (v > 0 && !item.noCenter ? "+" : "") + v + (item.unit || "");
     valEl.classList.toggle("changed", v !== item.def);
+    syncLocalRecipesToSelected();
     scheduleRender();
     if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
-      window.__TAURI__.core.invoke("set_develop_param", { key: item.id, value: v }).catch(() => {});
+      window.__TAURI__.core.invoke("set_develop_param", { key: item.id, value: v, targetIds: getEditorTargetNativeIds() }).catch(() => {});
     }
   }
   slider.addEventListener("input", () => updateVal(Number(slider.value)));
@@ -1546,12 +2068,18 @@ function applyViewTransform() {
   holderEl.style.transform = `translate(${app.panX}px, ${app.panY}px) scale(${app.viewZoom})`;
   zoomReadoutBtn.textContent = app.isFit ? "适应" : `${Math.round(app.viewZoom * 100)}%`;
   syncNativeViewport();
+  if (app.activeTool === "crop" && !app.panelCollapsed) updateCropBoxUI();
 }
 
 function setFitView() {
   // Smart Safe-Area Fit: automatically dodges top/bottom capsules and the floating tool panel
   const vw = window.innerWidth, vh = window.innerHeight;
   let safeL = 20, safeR = vw - 20, safeT = 66, safeB = vh - 68;
+  const topStrip = document.getElementById("topFilmstrip");
+  if (topStrip && app.page === "editor" && topStrip.classList.contains("on")) {
+    const tr = topStrip.getBoundingClientRect();
+    if (tr.height > 10) safeT = Math.max(safeT, tr.bottom + 14);
+  }
   const dock = document.getElementById("inspectorDock");
   if (dock && app.page === "editor") {
     const r = dock.getBoundingClientRect();
@@ -1664,26 +2192,282 @@ function setPage(page) {
   if (page === "editor") { loadActiveAssetToSource(); syncEditor(); requestAnimationFrame(setFitView); }
 }
 
-function openEditorForAsset(id) {
+const nativeThumbCache = {};
+const nativeThumbPending = new Set();
+let nativeLutList = [];
+
+async function refreshNativeLuts() {
+  if (!window.__TAURI__?.core?.invoke) return;
+  try {
+    const items = await window.__TAURI__.core.invoke("list_luts");
+    if (Array.isArray(items)) nativeLutList = items;
+  } catch (_) {}
+}
+
+function applyDevelopDtoToRecipe(assetId, dto) {
+  if (!dto) return;
+  const r = recipes[assetId] || DEFAULT_RECIPE();
+  r.exposure = Math.round((dto.exposure || 0) * 20);
+  r.contrast = Math.round(dto.contrast || 0);
+  r.highlights = Math.round(dto.highlights || 0);
+  r.shadows = Math.round(dto.shadows || 0);
+  r.whites = Math.round(dto.whites || 0);
+  r.blacks = Math.round(dto.blacks || 0);
+  r.temp = Math.round(((dto.temp || 5500) - 5500) / 35);
+  r.tint = Math.round(dto.tint || 0);
+  r.vibrance = Math.round(dto.vibrance || 0);
+  r.dehaze = Math.round(dto.dehaze || 0);
+  r.vignette = Math.round(-(dto.vignette || 0));
+  r.grain = Math.round(dto.grain || 0);
+  r.sharpen = Math.round(dto.sharpness || 0);
+  if (dto.profileId) r.lut = dto.profileId;
+  if (typeof dto.profileAmount === "number") r.lutStrength = Math.round(dto.profileAmount);
+  if (typeof dto.cropX0 === "number") {
+    r.cropRect = { x0: dto.cropX0, y0: dto.cropY0, x1: dto.cropX1, y1: dto.cropY1 };
+    r.straighten = Math.round(dto.cropAngle || 0);
+    r.rotate90 = dto.rotate90 || 0;
+    r.flipH = !!dto.flipH;
+  }
+  recipes[assetId] = r;
+}
+
+function getActiveCropBounds() {
+  const rect = canvas.getBoundingClientRect();
+  return rect.width > 20 ? rect : { left: 100, top: 80, width: window.innerWidth - 420, height: window.innerHeight - 160 };
+}
+
+function getLockedRatio(rec) {
+  if (rec.cropRatio === "free") return null;
+  if (rec.cropRatio === "custom") return (rec.customRatioW || 16) / (rec.customRatioH || 9);
+  const found = RATIOS.find(r => r.id === rec.cropRatio);
+  if (found && found.ratio) return found.ratio;
+  if (rec.cropRatio === "orig") {
+    const b = getActiveCropBounds();
+    return b.width / Math.max(1, b.height);
+  }
+  return null;
+}
+
+function applyRatioToCropRect(rec, targetRatio) {
+  if (!targetRatio) {
+    if (rec.cropRatio === "orig") rec.cropRect = { x0: 0, y0: 0, x1: 1, y1: 1 };
+    return;
+  }
+  const b = getActiveCropBounds();
+  const baseRatio = b.width / Math.max(1, b.height);
+  let w = 1, h = 1;
+  if (baseRatio > targetRatio) {
+    w = targetRatio / baseRatio;
+  } else {
+    h = baseRatio / targetRatio;
+  }
+  const x0 = (1 - w) / 2, y0 = (1 - h) / 2;
+  rec.cropRect = { x0, y0, x1: x0 + w, y1: y0 + h };
+}
+
+function updateCropBoxUI() {
+  const box = document.getElementById("cropBox");
+  if (!box) return;
+  const rec = curRecipe();
+  const c = rec.cropRect || { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const b = getActiveCropBounds();
+  box.style.left = `${b.left + c.x0 * b.width}px`;
+  box.style.top = `${b.top + c.y0 * b.height}px`;
+  box.style.width = `${Math.max(24, (c.x1 - c.x0) * b.width)}px`;
+  box.style.height = `${Math.max(24, (c.y1 - c.y0) * b.height)}px`;
+}
+
+async function syncCropToNative() {
+  if (!window.__TAURI__?.core?.invoke || !app.nativeLoaded) return;
+  const rec = curRecipe();
+  const c = rec.cropRect || { x0: 0, y0: 0, x1: 1, y1: 1 };
+  try {
+    const dto = await window.__TAURI__.core.invoke("set_crop", {
+      x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1,
+      angle: rec.straighten || 0,
+      rotate90: rec.rotate90 || 0,
+      flipH: !!rec.flipH
+    });
+    if (dto) {
+      const a = curAsset();
+      if (a && a.dims) {
+        const [pw, ph] = a.dims.split("×").map(Number);
+        if (pw > 0 && ph > 0) {
+          const cw = Math.max(1, pw * (c.x1 - c.x0));
+          const ch = Math.max(1, ph * (c.y1 - c.y0));
+          const scale = Math.min(1140 / cw, 760 / ch, 1);
+          canvas.width = Math.round(cw * scale);
+          canvas.height = Math.round(ch * scale);
+        }
+      }
+      applyDevelopDtoToRecipe(app.activeAssetId, dto);
+      requestAnimationFrame(setFitView);
+    }
+  } catch (err) {
+    showToast(`裁剪同步失败：${err}`);
+  }
+}
+
+(() => {
+  const box = document.getElementById("cropBox");
+  if (!box) return;
+  let drag = null;
+  box.addEventListener("pointerdown", (e) => {
+    const h = e.target.dataset?.h || "move";
+    e.stopPropagation();
+    const rec = curRecipe();
+    if (!rec.cropRect) rec.cropRect = { x0: 0, y0: 0, x1: 1, y1: 1 };
+    drag = { h, sx: e.clientX, sy: e.clientY, start: { ...rec.cropRect }, bounds: getActiveCropBounds(), ratio: getLockedRatio(rec) };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const rec = curRecipe();
+    const dx = (e.clientX - drag.sx) / Math.max(1, drag.bounds.width);
+    const dy = (e.clientY - drag.sy) / Math.max(1, drag.bounds.height);
+    let { x0, y0, x1, y1 } = drag.start;
+    if (drag.h === "move") {
+      const w = x1 - x0, h = y1 - y0;
+      x0 = Math.max(0, Math.min(1 - w, x0 + dx));
+      y0 = Math.max(0, Math.min(1 - h, y0 + dy));
+      x1 = x0 + w; y1 = y0 + h;
+    } else {
+      if (drag.h.includes("w")) x0 = Math.max(0, Math.min(x1 - 0.08, x0 + dx));
+      if (drag.h.includes("e")) x1 = Math.min(1, Math.max(x0 + 0.08, x1 + dx));
+      if (drag.h.includes("n")) y0 = Math.max(0, Math.min(y1 - 0.08, y0 + dy));
+      if (drag.h.includes("s")) y1 = Math.min(1, Math.max(y0 + 0.08, y1 + dy));
+      if (drag.ratio) {
+        const baseRatio = drag.bounds.width / Math.max(1, drag.bounds.height);
+        const normRatio = drag.ratio / baseRatio;
+        let w = x1 - x0, h = y1 - y0;
+        if (drag.h === "n" || drag.h === "s") {
+          w = h * normRatio;
+          x1 = Math.min(1, x0 + w);
+          h = (x1 - x0) / normRatio;
+          y1 = y0 + h;
+        } else {
+          h = w / normRatio;
+          if (y0 + h > 1) { h = 1 - y0; w = h * normRatio; }
+          if (drag.h.includes("w")) x0 = x1 - w; else x1 = x0 + w;
+          if (drag.h.includes("n")) y0 = y1 - h; else y1 = y0 + h;
+        }
+      }
+    }
+    rec.cropRect = { x0, y0, x1, y1 };
+    updateCropBoxUI();
+  });
+  box.addEventListener("pointerup", () => {
+    if (!drag) return;
+    drag = null;
+    if (!app.nativeLoaded) scheduleRender();
+  });
+})();
+
+function upsertNativeAsset(item) {
+  const id = `lib_${item.id}`;
+  const existing = ASSETS.find(a => a.id === id);
+  const w = item.width || 0, h = item.height || 0;
+  const assetObj = {
+    id,
+    nativeId: item.id,
+    name: item.filename,
+    fmt: item.fmt || "RAW",
+    mp: Math.max(1, Math.round((w * h) / 1e6)),
+    dims: `${w}×${h}`,
+    bytes: item.fileBytes || 0,
+    time: "today",
+    timeLabel: "本地图库",
+    cam: item.cam || "CAMERA",
+    lens: item.lens || `${w}×${h}`,
+    scene: "alpine"
+  };
+  if (existing) Object.assign(existing, assetObj);
+  else ASSETS.unshift(assetObj);
+  if (!recipes[id]) recipes[id] = DEFAULT_RECIPE();
+  if (item.develop) applyDevelopDtoToRecipe(id, item.develop);
+  return id;
+}
+
+async function activateAssetNativeIfPossible(asset) {
+  if (asset?.nativeId && window.__TAURI__?.core?.invoke) {
+    try {
+      const res = await window.__TAURI__.core.invoke("select_photo", { id: asset.nativeId });
+      app.nativeLoaded = true;
+      canvas.style.opacity = "0";
+      if (res.width && res.height) {
+        const scale = Math.min(1140 / res.width, 760 / res.height, 1);
+        canvas.width = Math.round(res.width * scale);
+        canvas.height = Math.round(res.height * scale);
+      }
+      applyDevelopDtoToRecipe(asset.id, res.develop);
+      syncEditor();
+      requestAnimationFrame(setFitView);
+      renderExif();
+    } catch (_) {}
+  } else {
+    app.nativeLoaded = false;
+    canvas.style.opacity = "1";
+  }
+}
+
+function openEditorForAsset(id, keepScope) {
   app.activeAssetId = id;
   app.lastEditedId = id;
   app.mobileInMenu = false;
+  if (!keepScope) {
+    app.editorScopeIds = null;
+    app.editorSelectedIds = new Set([id]);
+  }
   setPage("editor");
+  activateAssetNativeIfPossible(curAsset());
+  syncAllButtonUI();
+}
+
+function enterBatchEditor(ids) {
+  const valid = (ids || []).filter(id => ASSETS.some(a => a.id === id));
+  if (!valid.length) return;
+  app.editorScopeIds = valid;
+  app.editorSelectedIds = new Set(valid);
+  openEditorForAsset(valid[0], true);
+  showToast(`已载入 ${valid.length} 张照片至编辑台（默认全选）`);
+}
+
+function getEditorScopeAssets() {
+  if (Array.isArray(app.editorScopeIds) && app.editorScopeIds.length) {
+    const scopeSet = new Set(app.editorScopeIds);
+    return ASSETS.filter(a => scopeSet.has(a.id));
+  }
+  const filtered = getFilteredAssets();
+  return filtered.length ? filtered : ASSETS;
+}
+
+function getEditorTargetNativeIds() {
+  const ids = Array.from(app.editorSelectedIds)
+    .map(id => ASSETS.find(a => a.id === id)?.nativeId)
+    .filter(n => typeof n === "number");
+  if (ids.length) return ids;
+  const cur = curAsset()?.nativeId;
+  return typeof cur === "number" ? [cur] : null;
 }
 
 function syncEditor() {
   hideTermBubble();
   renderRightInspector();
+  renderFilmstrip();
 }
 
 function stepPhoto(delta) {
-  const pool = getFilteredAssets().length ? getFilteredAssets() : ASSETS;
+  const pool = getEditorScopeAssets();
+  if (!pool.length) return;
   const idx = pool.findIndex(a => a.id === app.activeAssetId);
   const next = pool[(idx + delta + pool.length) % pool.length];
   app.activeAssetId = next.id;
   app.lastEditedId = next.id;
+  if (app.editorSelectedIds.size <= 1) app.editorSelectedIds = new Set([next.id]);
+  activateAssetNativeIfPossible(next);
   loadActiveAssetToSource();
   syncEditor();
+  syncAllButtonUI();
   setFitView();
 }
 
@@ -1710,7 +2494,7 @@ function exportCubeLut() {
 
 document.getElementById("libAnchorBtn").addEventListener("click", () => {
   if (app.page === "editor") setPage("library");
-  else if (app.lastEditedId) openEditorForAsset(app.lastEditedId);
+  else if (app.lastEditedId) openEditorForAsset(app.lastEditedId, true);
 });
 
 document.getElementById("toggleBatchBtn").addEventListener("click", () => {
@@ -1734,13 +2518,32 @@ function resetInspectorLayout() {
   inspectorPanel.style.height = "";
 }
 
-function bindDragOrClick(handleEl, onClickFn) {
+function clampDockBounds(dockEl, left, top) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = dockEl.offsetWidth || 100;
+  const h = dockEl.offsetHeight || 40;
+  const nl = Math.max(14, Math.min(Math.max(14, vw - w - 14), left));
+  const nt = Math.max(62, Math.min(Math.max(62, vh - h - 62), top));
+  return [nl, nt];
+}
+
+function clampDockInViewport(dockEl) {
+  if (!dockEl || isNarrow()) return;
+  if (!dockEl.style.left && !dockEl.style.top) return;
+  const rect = dockEl.getBoundingClientRect();
+  const [nl, nt] = clampDockBounds(dockEl, rect.left, rect.top);
+  dockEl.style.left = `${nl}px`;
+  dockEl.style.right = "auto";
+  dockEl.style.top = `${nt}px`;
+}
+
+function bindFloatingDrag(dockEl, handleEl, onClickFn, onResetFn, isCollapsedFn, labelName) {
   let down = false, dragged = false, sx = 0, sy = 0, origLeft = 0, origTop = 0;
   handleEl.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     down = true; dragged = false;
     sx = e.clientX; sy = e.clientY;
-    const rect = inspectorDock.getBoundingClientRect();
+    const rect = dockEl.getBoundingClientRect();
     origLeft = rect.left; origTop = rect.top;
     handleEl.setPointerCapture(e.pointerId);
   });
@@ -1749,82 +2552,102 @@ function bindDragOrClick(handleEl, onClickFn) {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (!dragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
       dragged = true;
-      inspectorDock.classList.add("dragging");
+      dockEl.classList.add("dragging");
     }
     if (dragged) {
-      const nl = Math.max(8, Math.min(window.innerWidth - inspectorDock.offsetWidth - 8, origLeft + dx));
-      const nt = Math.max(8, Math.min(window.innerHeight - 54, origTop + dy));
-      inspectorDock.style.left = `${nl}px`;
-      inspectorDock.style.right = "auto";
-      inspectorDock.style.top = `${nt}px`;
+      const [nl, nt] = clampDockBounds(dockEl, origLeft + dx, origTop + dy);
+      dockEl.style.left = `${nl}px`;
+      dockEl.style.right = "auto";
+      dockEl.style.top = `${nt}px`;
     }
   });
   handleEl.addEventListener("pointerup", () => {
     if (!down) return;
     down = false;
-    inspectorDock.classList.remove("dragging");
-    if (!dragged) onClickFn();
+    dockEl.classList.remove("dragging");
+    if (!dragged) {
+      onClickFn();
+      requestAnimationFrame(() => clampDockInViewport(dockEl));
+    }
   });
   handleEl.addEventListener("pointercancel", () => {
-    down = false; inspectorDock.classList.remove("dragging");
+    down = false; dockEl.classList.remove("dragging");
   });
   handleEl.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     showContextMenu(e.clientX, e.clientY, [
-      { label: app.panelCollapsed ? "展开工具面板" : "收起为「工具」", action: onClickFn },
-      { label: "归位到右侧并恢复默认尺寸", action: resetInspectorLayout }
+      { label: isCollapsedFn() ? `展开${labelName}` : `收起${labelName}`, action: () => { onClickFn(); requestAnimationFrame(() => clampDockInViewport(dockEl)); } },
+      { label: "归位并恢复默认尺寸", action: onResetFn }
     ]);
   });
 }
 
 // Tier 1 Header: ALWAYS collapses back to "工具" pill
-bindDragOrClick(inspectorHead, () => {
+bindFloatingDrag(inspectorDock, inspectorHead, () => {
   app.panelCollapsed = true;
-  app.toolMenuOpen = false;
   syncEditor();
-});
+}, resetInspectorLayout, () => app.panelCollapsed, "工具面板");
 // Collapsed "工具" Pill: ALWAYS expands panel
-bindDragOrClick(inspectorPill, () => {
+bindFloatingDrag(inspectorDock, inspectorPill, () => {
   app.panelCollapsed = false;
   syncEditor();
-});
-// Tier 2 Switcher: ALWAYS toggles 6-tool list while keeping detail underneath
-document.getElementById("toolSwitcherBtn").addEventListener("click", () => {
-  app.toolMenuOpen = !app.toolMenuOpen;
-  syncEditor();
-});
+}, resetInspectorLayout, () => app.panelCollapsed, "工具面板");
 
-// Direct Width & Height Drag Resize Handles
-function bindResize(handleId, axisX, axisY) {
+// Direct 8-Direction Width & Height Drag Resize Handles
+function bindResize(handleId, dirX, dirY) {
   const el = document.getElementById(handleId);
-  let active = false, sx = 0, sy = 0, sw = 0, sh = 0;
+  if (!el) return;
+  let active = false, sx = 0, sy = 0, sw = 0, sh = 0, sl = 0, st = 0;
   el.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || isNarrow()) return;
     e.stopPropagation();
     active = true; sx = e.clientX; sy = e.clientY;
+    const rect = inspectorDock.getBoundingClientRect();
     sw = inspectorDock.offsetWidth;
     sh = inspectorPanel.offsetHeight;
+    sl = rect.left;
+    st = rect.top;
     el.setPointerCapture(e.pointerId);
   });
   el.addEventListener("pointermove", (e) => {
     if (!active) return;
-    if (axisX) {
-      const nw = Math.max(200, Math.min(460, sw + (e.clientX - sx)));
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    const maxW = Math.min(680, window.innerWidth - 40);
+    if (dirX > 0) {
+      const nw = Math.max(220, Math.min(maxW, window.innerWidth - sl - 14, sw + dx));
       inspectorDock.style.width = `${nw}px`;
+    } else if (dirX < 0) {
+      const rightEdge = sl + sw;
+      const nw = Math.max(220, Math.min(maxW, rightEdge - 14, sw - dx));
+      inspectorDock.style.width = `${nw}px`;
+      inspectorDock.style.left = `${rightEdge - nw}px`;
+      inspectorDock.style.right = "auto";
     }
-    if (axisY) {
-      const maxH = window.innerHeight - inspectorDock.getBoundingClientRect().top - 14;
-      const nh = Math.max(140, Math.min(maxH, sh + (e.clientY - sy)));
+    if (dirY > 0) {
+      const maxH = window.innerHeight - st - 62;
+      const nh = Math.max(160, Math.min(maxH, sh + dy));
+      inspectorPanel.style.maxHeight = "none";
       inspectorPanel.style.height = `${nh}px`;
+    } else if (dirY < 0) {
+      const bottomEdge = st + sh;
+      const nh = Math.max(160, Math.min(bottomEdge - 62, sh - dy));
+      inspectorPanel.style.maxHeight = "none";
+      inspectorPanel.style.height = `${nh}px`;
+      inspectorDock.style.top = `${bottomEdge - nh}px`;
     }
   });
   const end = () => { active = false; };
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
 }
-bindResize("resizeE", true, false);
-bindResize("resizeS", false, true);
-bindResize("resizeSE", true, true);
+bindResize("resizeN",  0, -1);
+bindResize("resizeS",  0,  1);
+bindResize("resizeW", -1,  0);
+bindResize("resizeE",  1,  0);
+bindResize("resizeNW", -1, -1);
+bindResize("resizeNE",  1, -1);
+bindResize("resizeSW", -1,  1);
+bindResize("resizeSE",  1,  1);
 
 document.getElementById("prevPhotoBtn").addEventListener("click", () => stepPhoto(-1));
 document.getElementById("nextPhotoBtn").addEventListener("click", () => stepPhoto(1));
@@ -1859,13 +2682,109 @@ const setCompare = (on) => { app.comparing = on; compareTag.classList.toggle("on
 compareBtn.addEventListener("pointerdown", () => setCompare(true));
 ["pointerup","pointerleave","pointercancel"].forEach(ev => compareBtn.addEventListener(ev, () => app.comparing && setCompare(false)));
 
+function syncLocalRecipesToSelected() {
+  const src = recipes[app.activeAssetId];
+  if (!src || app.editorSelectedIds.size <= 1) return;
+  app.editorSelectedIds.forEach(id => {
+    if (id !== app.activeAssetId) recipes[id] = JSON.parse(JSON.stringify(src));
+    const a = ASSETS.find(x => x.id === id);
+    if (a?.nativeId) delete nativeThumbCache[a.nativeId];
+  });
+}
+
+function renderFilmstrip() {
+  const strip = document.getElementById("topFilmstrip");
+  if (!strip) return;
+  const scope = getEditorScopeAssets();
+  const show = app.page === "editor" && ((Array.isArray(app.editorScopeIds) && scope.length > 1) || app.editorSelectedIds.size > 1);
+  strip.classList.toggle("on", show);
+  if (!show) return;
+
+  strip.innerHTML = "";
+  scope.forEach(asset => {
+    const isViewing = asset.id === app.activeAssetId;
+    const isSynced = app.editorSelectedIds.has(asset.id);
+    const chip = document.createElement("div");
+    chip.className = "film-chip" + (isSynced ? " synced" : "") + (isViewing ? " viewing" : "");
+    chip.title = `${asset.name}（点击切换预览 · 左上角勾选同步）`;
+    if (asset.nativeId && nativeThumbCache[asset.nativeId]) {
+      const im = document.createElement("img");
+      im.src = nativeThumbCache[asset.nativeId].src;
+      chip.appendChild(im);
+    } else {
+      const c = document.createElement("canvas"); c.width = 86; c.height = 60;
+      drawProceduralScene(c.getContext("2d"), 86, 60, asset.scene);
+      chip.appendChild(c);
+    }
+    const chk = document.createElement("span");
+    chk.className = "film-chip-check";
+    chk.textContent = isSynced ? "✓" : "";
+    chk.title = isSynced ? "取消同步此图" : "加入批量同步";
+    chk.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (app.editorSelectedIds.has(asset.id)) {
+        if (app.editorSelectedIds.size > 1) app.editorSelectedIds.delete(asset.id);
+      } else {
+        app.editorSelectedIds.add(asset.id);
+      }
+      syncAllButtonUI();
+    });
+    const eye = document.createElement("span");
+    eye.className = "film-eye-badge";
+    eye.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    chip.append(chk, eye);
+    chip.addEventListener("click", () => {
+      app.activeAssetId = asset.id;
+      app.lastEditedId = asset.id;
+      if (app.editorSelectedIds.size <= 1) app.editorSelectedIds = new Set([asset.id]);
+      syncAllButtonUI();
+      try { activateAssetNativeIfPossible(asset); } catch (_) {}
+      try { loadActiveAssetToSource(); } catch (_) {}
+      syncEditor();
+    });
+    strip.appendChild(chip);
+  });
+}
+
+function syncAllButtonUI() {
+  const btn = document.getElementById("syncAllBtn");
+  if (!btn) return;
+  const scope = getEditorScopeAssets();
+  const selCount = scope.filter(a => app.editorSelectedIds.has(a.id)).length;
+  const isAll = scope.length > 0 && selCount === scope.length;
+  btn.classList.toggle("primary", isAll || selCount > 1);
+  btn.textContent = isAll ? `全选 (${selCount}/${scope.length})` : (selCount > 1 ? `已选 (${selCount}/${scope.length})` : "全选");
+  renderFilmstrip();
+}
+
+document.getElementById("syncAllBtn")?.addEventListener("click", () => {
+  const scope = getEditorScopeAssets();
+  const allSelected = scope.length > 0 && scope.every(a => app.editorSelectedIds.has(a.id));
+  if (allSelected) {
+    app.editorSelectedIds = new Set(app.activeAssetId ? [app.activeAssetId] : []);
+    showToast("已取消全选，仅调整当前照片");
+  } else {
+    app.editorSelectedIds = new Set(scope.map(a => a.id));
+    showToast(`已全选当前编辑台 ${scope.length} 张照片`);
+  }
+  syncAllButtonUI();
+});
+
+document.getElementById("libBatchEditBtn")?.addEventListener("click", () => {
+  const ids = Array.from(app.selectedIds);
+  if (!ids.length) { showToast("请先勾选至少一张照片"); return; }
+  enterBatchEditor(ids);
+});
+
 document.getElementById("resetBtn").addEventListener("click", () => {
   recipes[app.activeAssetId] = DEFAULT_RECIPE();
+  syncLocalRecipesToSelected();
   syncEditor(); scheduleRender();
   if (window.__TAURI__?.core?.invoke && app.nativeLoaded) {
-    window.__TAURI__.core.invoke("reset_develop").catch(() => {});
+    window.__TAURI__.core.invoke("reset_develop", { targetIds: getEditorTargetNativeIds() }).catch(() => {});
   }
-  showToast("已重置当前照片参数（原片完好）");
+  const n = app.editorSelectedIds.size;
+  showToast(n > 1 ? `已重置选中的 ${n} 张照片参数` : "已重置当前照片参数（原片完好）");
 });
 
 const fileInput = document.getElementById("fileInput");
@@ -1884,6 +2803,7 @@ fileInput.addEventListener("change", (e) => {
     ASSETS.unshift({
       id, name: file.name, fmt: ["ARW","DNG","RAF","CR3","NEF"].includes(ext) ? "RAW" : ext === "HEIC" ? "HEIF" : "JPG",
       mp: Math.max(1, Math.round((img.width * img.height) / 1e6)),
+      dims: `${img.width}×${img.height}`, bytes: file.size || 0,
       time: "today", timeLabel: "刚刚", cam: "LOCAL", lens: `${img.width}×${img.height}`, scene: "alpine"
     });
     recipes[id] = DEFAULT_RECIPE();
@@ -1894,47 +2814,182 @@ fileInput.addEventListener("change", (e) => {
 });
 
 const modal = document.getElementById("exportModal");
-document.getElementById("exportBtn").addEventListener("click", () => modal.classList.add("on"));
+const exportCfg = { fmt: "jpg", quality: 92, lutSize: 33, scale: "orig", cs: "srgb" };
+function calcScaledDims(origW, origH, longEdge) {
+  if (!origW || !origH) return `${longEdge}px`;
+  if (!longEdge) return `${origW}×${origH}`;
+  const maxDim = Math.max(origW, origH);
+  if (maxDim <= longEdge) return `${origW}×${origH}`;
+  const r = longEdge / maxDim;
+  return `${Math.round(origW * r)}×${Math.round(origH * r)}`;
+}
+function syncExportModalUI() {
+  const fmtNames = {
+    jpg: "JPG · 常规有损压缩（推荐 90–92%）",
+    png: "PNG · 真无损（逐像素保留，体积较大）",
+    tiff: "TIFF · 16-bit 印刷级无损",
+    webp: "WebP · 现代高压缩比",
+    lut: ".cube · 3D LUT 调色滤镜"
+  };
+  document.getElementById("exportFmtHint").textContent = fmtNames[exportCfg.fmt] || "";
+  const isLut = exportCfg.fmt === "lut";
+  const hasQuality = exportCfg.fmt === "jpg" || exportCfg.fmt === "webp";
+  document.getElementById("exportQualitySection").style.display = hasQuality ? "block" : "none";
+  document.getElementById("exportLutSizeSection").style.display = isLut ? "block" : "none";
+  document.getElementById("exportScaleSection").style.display = isLut ? "none" : "block";
+  document.getElementById("exportColorSection").style.display = isLut ? "none" : "block";
+  document.getElementById("exportToggles").style.display = isLut ? "none" : "block";
+
+  const q = exportCfg.quality;
+  const qNote = q <= 80 ? "轻量分享" : q <= 94 ? "常规高画质（推荐）" : "极限有损（体积翻倍，肉眼差异极小）";
+  document.getElementById("exportQualityVal").textContent = `${q}% · ${qNote}`;
+
+  const a = curAsset();
+  const [ow, oh] = (a?.dims || "6000×4000").split("×").map(Number);
+  const labelMap = {
+    orig: `原图 (${calcScaledDims(ow, oh, 0)})`,
+    "4096": `4K (${calcScaledDims(ow, oh, 4096)})`,
+    "2048": `2K (${calcScaledDims(ow, oh, 2048)})`,
+    "1080": `1080P (${calcScaledDims(ow, oh, 1080)})`
+  };
+  document.querySelectorAll("#exportScaleChips .export-chip").forEach(ch => {
+    const k = ch.dataset.scale;
+    if (labelMap[k]) ch.textContent = labelMap[k];
+  });
+  document.getElementById("exportDimHint").textContent = labelMap[exportCfg.scale] || "原图尺寸";
+
+  const baseBytes = a?.bytes || 12_000_000;
+  const estMap = { jpg: baseBytes * 0.22 * (q / 92), png: baseBytes * 0.85, tiff: baseBytes * 1.6, webp: baseBytes * 0.14 * (q / 92), lut: exportCfg.lutSize === 65 ? 8_400_000 : 1_100_000 };
+  const scaleFactor = exportCfg.scale === "orig" || isLut ? 1 : (parseInt(exportCfg.scale, 10) / Math.max(ow || 6000, oh || 4000)) ** 2;
+  document.getElementById("confirmExportBtn").textContent = `开始导出（预计约 ${formatBytes(Math.max(120000, estMap[exportCfg.fmt] * Math.min(1, scaleFactor)))}）`;
+}
+document.getElementById("exportBtn").addEventListener("click", () => { syncExportModalUI(); modal.classList.add("on"); });
 document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("on"));
 modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("on"); });
-modal.querySelectorAll(".preset-item").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const kind = btn.dataset.export;
-    modal.classList.remove("on");
-    if (kind === "lut") return exportCubeLut();
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL(kind === "png" ? "image/png" : "image/jpeg", 0.92);
-    a.download = `WeAre_${curAsset().name.split(".")[0]}.${kind === "png" ? "png" : "jpg"}`;
-    a.click();
-    showToast("已导出成品（原片与参数保留）");
+
+function bindExportChips(groupId, key, attr) {
+  const wrap = document.getElementById(groupId);
+  wrap.querySelectorAll(".export-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      wrap.querySelectorAll(".export-chip").forEach(c => c.classList.remove("on"));
+      chip.classList.add("on");
+      exportCfg[key] = attr === "lutSize" ? parseInt(chip.dataset[attr], 10) : chip.dataset[attr];
+      syncExportModalUI();
+    });
   });
+}
+bindExportChips("exportFmtChips", "fmt", "fmt");
+bindExportChips("exportLutSizeChips", "lutSize", "lutSize");
+bindExportChips("exportScaleChips", "scale", "scale");
+bindExportChips("exportColorChips", "cs", "cs");
+document.getElementById("exportQualityRange").addEventListener("input", (e) => {
+  exportCfg.quality = parseInt(e.target.value, 10);
+  syncExportModalUI();
+});
+document.getElementById("confirmExportBtn").addEventListener("click", async () => {
+  modal.classList.remove("on");
+  const active = curAsset();
+  if (active?.nativeId && window.__TAURI__?.core?.invoke) {
+    try {
+      showToast("正在使用纯 Rust 管线导出全分辨率成品…");
+      const done = await window.__TAURI__.core.invoke("export_current_photo", {
+        req: {
+          fmt: exportCfg.fmt,
+          quality: exportCfg.quality,
+          lutSize: exportCfg.lutSize,
+          scale: exportCfg.scale,
+          colorSpace: exportCfg.cs,
+          keepExif: document.getElementById("exportKeepExif").checked
+        }
+      });
+      showToast(`已导出至：${done.outputPath}（${formatBytes(done.fileBytes)}）`);
+    } catch (err) {
+      showToast(`导出失败：${err}`);
+    }
+    return;
+  }
+  if (exportCfg.fmt === "lut") return exportCubeLut();
+  const mime = exportCfg.fmt === "png" ? "image/png" : exportCfg.fmt === "webp" ? "image/webp" : "image/jpeg";
+  const ext = exportCfg.fmt === "tiff" ? "tif" : exportCfg.fmt;
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL(mime, exportCfg.quality / 100);
+  a.download = `WeAre_${curAsset().name.split(".")[0]}_${exportCfg.cs}.${ext}`;
+  a.click();
+  showToast(`已导出 ${exportCfg.fmt.toUpperCase()}（${exportCfg.cs.toUpperCase()} · 原片与参数保留）`);
 });
 
-window.addEventListener("keydown", (e) => {
+window.addEventListener("keydown", async (e) => {
+  if (e.key === "Escape" && modal.classList.contains("on")) {
+    modal.classList.remove("on");
+    return;
+  }
   if (app.page !== "editor") return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && window.__TAURI__?.core?.invoke && app.nativeLoaded) {
+    e.preventDefault();
+    const cmd = e.shiftKey ? "redo_develop" : "undo_develop";
+    try {
+      const dto = await window.__TAURI__.core.invoke(cmd);
+      if (dto) { applyDevelopDtoToRecipe(app.activeAssetId, dto); syncEditor(); }
+      showToast(e.shiftKey ? "已重做" : "已撤销");
+    } catch (_) {}
+    return;
+  }
   if (e.key === "Escape" || e.key === "0") setFitView();
   if (e.key === "=" || e.key === "+") setZoomScale(app.viewZoom + 0.2);
   if (e.key === "-") setZoomScale(app.viewZoom - 0.2);
   if (e.key === "ArrowLeft" && app.isFit) stepPhoto(-1);
   if (e.key === "ArrowRight" && app.isFit) stepPhoto(1);
 });
-window.addEventListener("resize", () => { if (app.page === "editor") syncEditor(); });
+window.addEventListener("resize", () => {
+  if (app.page === "editor") {
+    syncEditor();
+    requestAnimationFrame(() => clampDockInViewport(inspectorDock));
+  }
+});
 
 setPage("editor");
 
-// Tauri native drag-drop & initial viewport sync
+// Tauri native drag-drop, persistent library hydration & initial viewport sync
+if (window.__TAURI__?.core?.invoke) {
+  refreshNativeLuts();
+  window.__TAURI__.core.invoke("list_library").then((items) => {
+    if (Array.isArray(items) && items.length) {
+      items.slice().reverse().forEach(upsertNativeAsset);
+      const firstId = `lib_${items[0].id}`;
+      openEditorForAsset(firstId);
+      renderAssetGrid();
+    }
+  }).catch(() => {});
+}
 if (window.__TAURI__?.event?.listen) {
   window.__TAURI__.event.listen("tauri://drag-drop", async (ev) => {
     const paths = ev?.payload?.paths;
     if (!paths || !paths.length) return;
+    const lutPaths = paths.filter(p => /\.(cube|zip)$/i.test(p));
+    if (lutPaths.length) {
+      try {
+        await window.__TAURI__.core.invoke("import_cube_lut", { paths: lutPaths });
+        await refreshNativeLuts();
+        app.activeTool = "lut";
+        renderRightInspector();
+        showToast(`已导入 ${lutPaths.length} 个 LUT 预设`);
+      } catch (err) {
+        showToast(`导入 LUT 失败：${err}`);
+      }
+      return;
+    }
     const p = paths[0];
     try {
       const res = await window.__TAURI__.core.invoke("open_photo", { path: p });
+      const id = upsertNativeAsset(res);
       app.nativeLoaded = true;
+      app.activeAssetId = id;
+      app.lastEditedId = id;
       canvas.style.opacity = "0";
-      document.getElementById("exifText").textContent = `${res.filename} · ${res.width}×${res.height} · 原生 GPU`;
+      setPage("editor");
       setFitView();
-      showToast(`已通过纯 Rust 引擎加载：${res.filename}`);
+      renderAssetGrid();
+      showToast(`已入库并加载：${res.filename}`);
     } catch (err) {
       showToast(`加载失败：${err}`);
     }

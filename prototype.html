@@ -89,6 +89,18 @@ html, body {
   border-color: transparent;
   font-weight: 500;
 }
+.btn.batch-toggle {
+  height: 29px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink-1);
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.btn.batch-toggle.primary {
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  border-color: transparent;
+}
 .btn-ico {
   width: 13px; height: 13px; display: block; flex-shrink: 0;
 }
@@ -161,10 +173,43 @@ html, body {
   box-shadow: var(--shadow-photo);
   overflow: hidden;
 }
+.asset-tile:hover .asset-thumb-box {
+  box-shadow: 0 0 0 1px var(--ink-2), var(--shadow-photo);
+}
+.asset-tile:hover .asset-thumb-box canvas {
+  filter: brightness(1.06);
+}
+.asset-tile:hover .asset-name {
+  color: var(--viz-solid);
+}
 .asset-tile.selected .asset-thumb-box {
   outline: 2px solid var(--viz-solid);
   outline-offset: 2px;
 }
+.asset-tile.is-current:not(.selected) .asset-thumb-box {
+  outline: 2px dashed var(--viz-solid);
+  outline-offset: 2px;
+}
+.asset-current-badge {
+  position: absolute; bottom: 8px; left: 8px;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--glass-pill-on-bg);
+  color: var(--glass-pill-on-fg);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em;
+  pointer-events: none;
+  box-shadow: var(--shadow-float);
+}
+.lib-storage-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--r-item);
+  background: var(--glass-well);
+  border: 0.5px solid var(--rim-card);
+  font-size: 11.5px; color: var(--ink-2);
+}
+.lib-storage-bar b { color: var(--ink-1); font-weight: 600; }
+.lib-storage-breakdown { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
 .asset-thumb-box canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
 .asset-edited-dot {
   position: absolute; top: 8px; right: 8px;
@@ -279,7 +324,7 @@ html, body {
   position: relative;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 78px);
+  max-height: calc(100vh - 128px);
   border-radius: var(--r-surface);
   background: var(--glass-panel);
   backdrop-filter: var(--blur-panel);
@@ -301,24 +346,44 @@ html, body {
 .inspector-dock.dragging .inspector-pill { cursor: grabbing; }
 .collapse-ind { font-size: 13px; color: var(--ink-3); line-height: 1; }
 
-/* Tier 2: Active Function Switcher Row (Only Toggle 6-Tool List) */
-.tool-switcher {
-  width: 100%; height: 38px; padding: 0 14px;
-  border: 0; border-bottom: 0.5px solid var(--divider);
-  border-radius: 0;
-  background: transparent; color: var(--ink-1);
-  font-family: var(--font-ui); font-size: 12.5px; font-weight: 600;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  cursor: pointer; flex-shrink: 0; text-align: left;
-}
-.tool-switcher:hover { background: var(--glass-hover); }
-.tool-dropdown {
-  display: none;
+/* Tier 2 (3x2 Flat 0px Grid): Matches Original Full-Width Row Selection Style */
+.tool-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  padding: 0;
   border-bottom: 0.5px solid var(--divider);
-  background: var(--glass-well);
+  background: transparent;
   flex-shrink: 0;
 }
-.tool-dropdown.on { display: block; }
+.tool-tab {
+  height: 34px; padding: 0 10px;
+  border: 0;
+  border-right: 0.5px solid var(--divider);
+  border-bottom: 0.5px solid var(--divider);
+  border-radius: 0;
+  background: transparent; color: var(--ink-2);
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  cursor: pointer; text-align: left;
+}
+.tool-tab:nth-child(3n) { border-right: 0; }
+.tool-tab:nth-child(n+4) { border-bottom: 0; }
+.tool-tab:hover { background: var(--glass-hover); color: var(--ink-1); }
+.tool-tab.on {
+  background: var(--glass-hover);
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.tool-tab .row-ind { width: 5px; height: 5px; border-radius: 50%; background: transparent; flex-shrink: 0; }
+.tool-tab.on .row-ind { background: var(--viz-solid); }
+.tool-active-bar {
+  height: 32px; padding: 0 14px;
+  border-bottom: 0.5px solid var(--divider);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: var(--ink-1);
+  flex-shrink: 0;
+}
+.tool-active-step { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
 
 /* Direct Edge & Corner Resize Handles (Width + Height) */
 .resize-e {
@@ -528,23 +593,72 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 }
 .modal-mask.on { display: flex; }
 .modal {
-  width: min(430px, 100%); border-radius: var(--r-surface);
+  position: relative;
+  width: min(460px, 100%); border-radius: var(--r-surface);
   background: var(--glass-panel); backdrop-filter: var(--blur-panel);
   -webkit-backdrop-filter: var(--blur-panel);
-  box-shadow: var(--shadow-panel); padding: 18px 20px;
+  box-shadow: var(--shadow-panel); padding: 20px 22px;
 }
-.modal h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.modal p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
-.preset-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.preset-item {
+.modal-close-x {
+  position: absolute; top: 14px; right: 14px;
+  width: 30px; height: 30px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-outer);
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  font-size: 14px; font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.modal-close-x:hover { opacity: 0.85; }
+.modal h3 { margin: 0 38px 4px 0; font-size: 15px; font-weight: 600; }
+.modal p { margin: 0 0 14px; font-size: 12px; color: var(--ink-2); }
+.export-section { margin-bottom: 12px; }
+.export-label { font-size: 11px; color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.export-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.export-chip {
+  height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+  border: 0.5px solid var(--rim-card); background: var(--glass-well);
+  color: var(--ink-2); font-size: 11.5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.export-chip:hover { background: var(--glass-hover); color: var(--ink-1); }
+.export-chip.on {
+  background: var(--glass-pill-on-bg); color: var(--glass-pill-on-fg);
+  border-color: transparent; font-weight: 600;
+}
+.export-toggle-row {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 12px; border-radius: var(--r-item);
-  background: var(--glass-card); border: 0.5px solid var(--rim-card);
-  cursor: pointer; color: var(--ink-1); text-align: left;
+  padding: 8px 10px; border-radius: var(--r-item);
+  background: var(--glass-well); border: 0.5px solid var(--rim-card);
+  margin-bottom: 8px; font-size: var(--text-sm); color: var(--ink-1); cursor: pointer;
 }
-.preset-item:hover { background: var(--glass-hover); border-color: var(--ink-2); }
-.preset-item b { display: block; font-size: 12.5px; font-weight: 600; }
-.preset-item span { font-size: 11px; color: var(--ink-2); }
+.export-toggle-row:hover { background: var(--glass-hover); }
+.glass-switch {
+  position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+}
+.glass-switch input {
+  position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
+}
+.glass-switch-track {
+  width: 34px; height: 19px; padding: 2px;
+  border-radius: var(--r-pill);
+  background: var(--glass-well);
+  border: 0.5px solid var(--rim-outer);
+  display: flex; align-items: center;
+}
+.glass-switch-thumb {
+  width: 13px; height: 13px; border-radius: var(--r-pill);
+  background: var(--ink-3);
+  transform: translateX(0);
+}
+.glass-switch input:checked + .glass-switch-track {
+  background: var(--glass-pill-on-bg);
+  border-color: transparent;
+}
+.glass-switch input:checked + .glass-switch-track .glass-switch-thumb {
+  background: var(--glass-pill-on-fg);
+  transform: translateX(15px);
+}
+.export-cta { width: 100%; height: 36px; justify-content: center; font-size: 13px; font-weight: 600; margin-top: 6px; }
 
 .toast {
   position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
@@ -604,9 +718,10 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
         <div id="batchStatusBar" class="hide" style="display:inline-flex;align-items:center;gap:8px;">
           <span class="mono" id="batchCountText" style="font-size:11.5px;color:var(--ink-2);"></span>
         </div>
-        <button class="btn" id="toggleBatchBtn" type="button" style="height:29px;padding:0 14px;border:1.5px solid var(--ink-1);color:var(--ink-1);font-weight:600;">多选</button>
+        <button class="btn batch-toggle" id="toggleBatchBtn" type="button">多选</button>
       </div>
     </div>
+    <div class="lib-storage-bar" id="libStorageBar"></div>
     <div class="asset-grid" id="assetGrid"></div>
   </div>
 </section>
@@ -651,11 +766,11 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
         </span>
         <span class="collapse-ind">×</span>
       </div>
-      <button class="tool-switcher" id="toolSwitcherBtn" type="button" title="点击展开/切换功能">
+      <div class="tool-tabs" id="toolTabs" role="tablist" aria-label="功能切换"></div>
+      <div class="tool-active-bar">
         <span id="activeToolTitle">光影与色彩</span>
-        <span class="collapse-ind" id="toolSwitchInd">▾</span>
-      </button>
-      <div class="tool-dropdown" id="toolDropdown"></div>
+        <span class="tool-active-step" id="activeToolStep">1 / 6</span>
+      </div>
       <div class="panel-body" id="rightPanelBody"></div>
       <div class="panel-foot" id="rightPanelFoot" style="display:none;"></div>
       <div class="resize-e" id="resizeE" title="拖拽调节宽度"></div>
@@ -677,25 +792,66 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
 <!-- Export Modal -->
 <div class="modal-mask" id="exportModal">
   <div class="modal">
-    <h3>导出</h3>
+    <button class="modal-close-x" id="closeModalBtn" type="button" title="关闭 (Esc)" aria-label="关闭导出窗口">✕</button>
+    <h3>导出成品</h3>
     <p>原片与当前调色参数保留在素材库中，导出会生成新的成品文件。</p>
-    <div class="preset-list">
-      <button class="preset-item" data-export="jpg">
-        <div><b>JPG 图片</b><span>高画质 92% · 体积小，适合分享</span></div>
-        <span class="mono">JPG</span>
-      </button>
-      <button class="preset-item" data-export="png">
-        <div><b>PNG 无损图</b><span>原始画质无压缩 · 完整保留细节</span></div>
-        <span class="mono">PNG</span>
-      </button>
-      <button class="preset-item" data-export="lut">
-        <div><b>保存为调色滤镜</b><span>将当前色彩调整保存为标准 .cube 滤镜文件</span></div>
-        <span class="mono">.CUBE</span>
-      </button>
+    <div class="export-section">
+      <div class="export-label"><span>导出格式</span><span class="mono" id="exportFmtHint">JPG 高画质</span></div>
+      <div class="export-chips" id="exportFmtChips">
+        <button class="export-chip on" data-fmt="jpg" type="button">JPG</button>
+        <button class="export-chip" data-fmt="png" type="button">PNG 无损</button>
+        <button class="export-chip" data-fmt="tiff" type="button">TIFF 16-bit</button>
+        <button class="export-chip" data-fmt="webp" type="button">WebP</button>
+        <button class="export-chip" data-fmt="lut" type="button">.cube 3D LUT</button>
+      </div>
     </div>
-    <div style="display:flex; justify-content:flex-end;">
-      <button class="btn" id="closeModalBtn" type="button">关闭</button>
+    <div class="export-section" id="exportQualitySection">
+      <div class="export-label"><span>压缩画质</span><span class="mono" id="exportQualityVal">92% · 推荐高画质</span></div>
+      <div class="slider-wrap no-center">
+        <input class="weare-slider" type="range" id="exportQualityRange" min="60" max="100" value="92">
+      </div>
     </div>
+    <div class="export-section" id="exportLutSizeSection" style="display:none;">
+      <div class="export-label"><span>LUT 网格精度</span><span class="mono">空间特效不写入 LUT</span></div>
+      <div class="export-chips" id="exportLutSizeChips">
+        <button class="export-chip on" data-lut-size="33" type="button">33³ 标准 (快速通用)</button>
+        <button class="export-chip" data-lut-size="65" type="button">65³ 专业 (影视级)</button>
+      </div>
+    </div>
+    <div class="export-section" id="exportScaleSection">
+      <div class="export-label"><span>输出尺寸</span><span class="mono" id="exportDimHint">原图尺寸</span></div>
+      <div class="export-chips" id="exportScaleChips">
+        <button class="export-chip on" data-scale="orig" type="button">原图</button>
+        <button class="export-chip" data-scale="4096" type="button">长边 4096</button>
+        <button class="export-chip" data-scale="2048" type="button">长边 2048</button>
+        <button class="export-chip" data-scale="1080" type="button">长边 1080</button>
+      </div>
+    </div>
+    <div class="export-section" id="exportColorSection">
+      <div class="export-label"><span>色彩空间</span></div>
+      <div class="export-chips" id="exportColorChips">
+        <button class="export-chip on" data-cs="srgb" type="button">sRGB</button>
+        <button class="export-chip" data-cs="p3" type="button">Display P3</button>
+        <button class="export-chip" data-cs="adobergb" type="button">Adobe RGB</button>
+      </div>
+    </div>
+    <div id="exportToggles">
+      <label class="export-toggle-row">
+        <span>保留相机 EXIF 拍摄信息</span>
+        <span class="glass-switch">
+          <input type="checkbox" id="exportKeepExif" checked>
+          <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+        </span>
+      </label>
+      <label class="export-toggle-row">
+        <span>附带当前 EXIF 画框 / 水印</span>
+        <span class="glass-switch">
+          <input type="checkbox" id="exportWithFrame" checked>
+          <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+        </span>
+      </label>
+    </div>
+    <button class="btn primary export-cta" id="confirmExportBtn" type="button">开始导出</button>
   </div>
 </div>
 
@@ -706,12 +862,12 @@ input[type="range"].weare-slider::-webkit-slider-thumb {
    1. 6 EQUAL TOOLS + PER-ASSET PERSISTENT RECIPES
    ========================================================================== */
 const TOOLS = [
-  { id: "color",  title: "光影与色彩" },
-  { id: "lut",    title: "风格 · LUT" },
-  { id: "detail", title: "细节与光学" },
-  { id: "mask",   title: "局部蒙版" },
-  { id: "crop",   title: "构图与几何" },
-  { id: "frame",  title: "画框与水印" }
+  { id: "color",  title: "光影与色彩", short: "光影色彩", simple: "调亮暗和颜色", simpleShort: "调亮调色", purpose: "调整画面明暗层次、冷暖白平衡、曲线与色彩氛围" },
+  { id: "lut",    title: "风格 · LUT", short: "风格 LUT", simple: "一键调色滤镜", simpleShort: "一键滤镜", purpose: "套用或导出 .cube 电影感/胶片风格滤镜" },
+  { id: "detail", title: "细节与光学", short: "细节光学", simple: "变清晰与降噪", simpleShort: "清晰降噪", purpose: "增强边缘锐度、去雾、降噪、颗粒与暗角控制" },
+  { id: "mask",   title: "局部蒙版",   short: "局部蒙版", simple: "只修局部区域", simpleShort: "局部精修", purpose: "通过画笔、渐变或亮度颜色选区做局部明暗色彩调整" },
+  { id: "crop",   title: "构图与几何", short: "构图几何", simple: "裁剪与拉正",   simpleShort: "裁剪拉正", purpose: "调整画幅比例、拉直水平线、旋转与翻转" },
+  { id: "frame",  title: "画框与水印", short: "画框水印", simple: "加参数边框",   simpleShort: "参数画框", purpose: "自动读取相机 EXIF 参数生成极简白边或胶片画框" }
 ];
 
 const DEFAULT_RECIPE = () => ({
@@ -760,17 +916,29 @@ const LUTS = [
   { id: "golden",  code: "G4", name: "胶片暖阳 Golden 400", fn: (r,g,b)=>[r*1.08+6, g*1.02+2, b*0.88-4] },
   { id: "classic", code: "CN", name: "富士负片 Classic Neg",fn: (r,g,b)=>[r*1.04-2, g*0.99+3, b*0.95+5] },
   { id: "cine",    code: "CT", name: "青橙电影 Cine Teal",  fn: (r,g,b)=>{ const l=(r+g+b)/765; return [r+(l-0.4)*26, g+(0.5-Math.abs(l-0.5))*8, b+(0.55-l)*28]; } },
-  { id: "airy",    code: "AI", name: "日系清透 Airy",       fn: (r,g,b)=>[r*0.94+14, g*0.97+15, b*1.02+18] },
+  { id: "airy",    code: "AR", name: "日系清透 Airy",       fn: (r,g,b)=>[r*0.94+14, g*0.97+15, b*1.02+18] },
   { id: "mono",    code: "M4", name: "银盐黑白 Mono 400",   fn: (r,g,b)=>{ const y=0.299*r+0.587*g+0.114*b; const c=(y-128)*1.18+128; return [c,c,c]; } }
 ];
 
 let ASSETS = [
-  { id: "alpine", name: "DSC04821.ARW", fmt: "RAW",  mp: 33, time: "today", timeLabel: "今天", cam: "SONY A7M4",  lens: "35mm · f/1.8 · 1/1250s · ISO 100", scene: "alpine" },
-  { id: "night",  name: "L1002914.DNG", fmt: "RAW",  mp: 60, time: "today", timeLabel: "今天", cam: "LEICA Q3",   lens: "28mm · f/1.7 · 1/125s · ISO 800",  scene: "night" },
-  { id: "coast",  name: "DSCF8812.RAF", fmt: "RAW",  mp: 40, time: "week",  timeLabel: "本周", cam: "FUJI X-T5",  lens: "23mm · f/2.0 · 1/2000s · ISO 160", scene: "coast" },
-  { id: "arch",   name: "IMG_3902.HEIF",fmt: "HEIF", mp: 12, time: "month", timeLabel: "本月", cam: "IPHONE 16P", lens: "24mm · f/1.8 · 1/640s · ISO 64",   scene: "arch" },
-  { id: "street", name: "R0001420.JPG", fmt: "JPG",  mp: 24, time: "week",  timeLabel: "本周", cam: "RICOH GR3",  lens: "28mm · f/2.8 · 1/500s · ISO 200",  scene: "street" }
+  { id: "alpine", name: "DSC04821.ARW", fmt: "RAW",  mp: 33, dims: "7008×4672", bytes: 40265318,  time: "today", timeLabel: "今天", cam: "SONY A7M4",  lens: "35mm · f/1.8 · 1/1250s · ISO 100", scene: "alpine" },
+  { id: "night",  name: "L1002914.DNG", fmt: "RAW",  mp: 60, dims: "9520×6336", bytes: 76126617,  time: "today", timeLabel: "今天", cam: "LEICA Q3",   lens: "28mm · f/1.7 · 1/125s · ISO 800",  scene: "night" },
+  { id: "coast",  name: "DSCF8812.RAF", fmt: "RAW",  mp: 40, dims: "7728×5152", bytes: 46242201,  time: "week",  timeLabel: "本周", cam: "FUJI X-T5",  lens: "23mm · f/2.0 · 1/2000s · ISO 160", scene: "coast" },
+  { id: "arch",   name: "IMG_3902.HEIF",fmt: "HEIF", mp: 12, dims: "4032×3024", bytes: 8598323,   time: "month", timeLabel: "本月", cam: "IPHONE 16P", lens: "24mm · f/1.8 · 1/640s · ISO 64",   scene: "arch" },
+  { id: "street", name: "R0001420.JPG", fmt: "JPG",  mp: 24, dims: "6000×4000", bytes: 13107200,  time: "week",  timeLabel: "本周", cam: "RICOH GR3",  lens: "28mm · f/2.8 · 1/500s · ISO 200",  scene: "street" }
 ];
+
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return "0 MB";
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return gb.toFixed(2) + " GB";
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 0.1) return mb.toFixed(1) + " MB";
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+function totalLibraryBytes() {
+  return ASSETS.reduce((sum, a) => sum + (a.bytes || 0), 0);
+}
 
 const RATIOS = [
   { id: "orig", label: "原比例", ratio: null },
@@ -880,8 +1048,16 @@ function loadActiveAssetToSource() {
     sourceCanvas.width = 1140; sourceCanvas.height = 760;
     drawProceduralScene(srcCtx, 1140, 760, asset.scene);
   }
-  document.getElementById("exifStrip").innerHTML = `<b>${asset.cam}</b> · ${asset.lens}`;
+  renderExif();
   renderPhoto();
+}
+function renderExif() {
+  const asset = curAsset();
+  if (!asset) return;
+  const totalBytes = totalLibraryBytes();
+  const pct = totalBytes > 0 && asset.bytes ? ((asset.bytes / totalBytes) * 100).toFixed(1) : "0";
+  const sizeStr = asset.bytes ? ` · ${asset.dims || (asset.mp + "MP")} · ${formatBytes(asset.bytes)} (${pct}%)` : "";
+  document.getElementById("exifStrip").innerHTML = `<b>${asset.cam}</b> · ${asset.lens}${sizeStr}`;
 }
 
 function applyRecipeToPixel(r, g, b, nx, ny, rec, lutObj) {
@@ -1137,13 +1313,28 @@ function renderAssetGrid() {
   batchBar.classList.toggle("hide", !app.batchMode);
   const toggleBtn = document.getElementById("toggleBatchBtn");
   toggleBtn.classList.toggle("primary", app.batchMode);
-  toggleBtn.textContent = app.batchMode ? "完成多选" : "多选";
+  toggleBtn.textContent = app.batchMode ? "取消" : "多选";
   document.getElementById("batchCountText").textContent = `已选 ${app.selectedIds.size} 项（右键批量操作）`;
 
   const grid = document.getElementById("assetGrid");
   grid.className = "asset-grid" + (app.batchMode ? " batch-on" : "");
   grid.innerHTML = "";
   const list = getFilteredAssets();
+  const storageBar = document.getElementById("libStorageBar");
+  const listBytes = list.reduce((s, a) => s + (a.bytes || 0), 0);
+  const allBytes = totalLibraryBytes();
+  const fmtSums = {};
+  list.forEach(a => { fmtSums[a.fmt] = (fmtSums[a.fmt] || 0) + (a.bytes || 0); });
+  const fmtBreakdown = Object.entries(fmtSums)
+    .sort((a, b) => b[1] - a[1])
+    .map(([fmt, b]) => `${fmt} ${listBytes > 0 ? ((b / listBytes) * 100).toFixed(0) : 0}% (${formatBytes(b)})`)
+    .join(" · ");
+  const listPctOfAll = allBytes > 0 ? ((listBytes / allBytes) * 100).toFixed(1) : "0.0";
+  storageBar.innerHTML = `
+    <span>当前显示 <b>${list.length}</b> 张 · 共 <b>${formatBytes(listBytes)}</b>${list.length !== ASSETS.length ? `（占总库 ${listPctOfAll}%）` : ""}</span>
+    <span class="lib-storage-breakdown">${fmtBreakdown || "暂无体积数据"}</span>
+  `;
+
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;padding:60px 0;text-align:center;color:var(--ink-3);">无匹配素材</div>`;
     return;
@@ -1151,17 +1342,23 @@ function renderAssetGrid() {
 
   list.forEach(asset => {
     const rec = recipes[asset.id];
+    const isCurrent = asset.id === app.activeAssetId;
+    const pct = allBytes > 0 && asset.bytes ? ((asset.bytes / allBytes) * 100).toFixed(1) : "0.0";
     const tile = document.createElement("div");
-    tile.className = "asset-tile" + (isRecipeModified(rec) ? " edited" : "") + (app.selectedIds.has(asset.id) ? " selected" : "");
+    tile.className = "asset-tile"
+      + (isRecipeModified(rec) ? " edited" : "")
+      + (app.selectedIds.has(asset.id) ? " selected" : "")
+      + (isCurrent ? " is-current" : "");
     tile.innerHTML = `
       <div class="asset-thumb-box">
         <canvas width="300" height="200"></canvas>
         <span class="asset-check">${app.selectedIds.has(asset.id) ? "✓" : ""}</span>
+        ${isCurrent ? `<span class="asset-current-badge">当前编辑</span>` : ""}
         <span class="asset-edited-dot"></span>
       </div>
       <div class="asset-meta">
         <span class="asset-name">${asset.name}</span>
-        <span class="asset-sub">${asset.fmt} · ${asset.timeLabel}</span>
+        <span class="asset-sub">${asset.fmt} · ${formatBytes(asset.bytes)} (${pct}%)</span>
       </div>
     `;
     const tc = tile.querySelector("canvas"), tctx = tc.getContext("2d");
@@ -1245,37 +1442,39 @@ function renderAssetGrid() {
    ========================================================================== */
 function renderRightInspector() {
   const dock = document.getElementById("inspectorDock");
-  const dropdown = document.getElementById("toolDropdown");
+  const toolTabs = document.getElementById("toolTabs");
   const body = document.getElementById("rightPanelBody");
   const foot = document.getElementById("rightPanelFoot");
   const activeTitleEl = document.getElementById("activeToolTitle");
-  const switchInd = document.getElementById("toolSwitchInd");
+  const activeStepEl = document.getElementById("activeToolStep");
   const rec = curRecipe();
 
   dock.classList.toggle("collapsed", app.panelCollapsed);
 
-  const curTool = TOOLS.find(t => t.id === app.activeTool);
-  activeTitleEl.textContent = curTool.title;
-  switchInd.textContent = app.toolMenuOpen ? "▴" : "▾";
+  const curIdx = TOOLS.findIndex(t => t.id === app.activeTool);
+  const curTool = TOOLS[curIdx] || TOOLS[0];
+  activeTitleEl.textContent = app.simpleMode ? `${curTool.simple} (${curTool.title})` : curTool.title;
+  activeStepEl.textContent = `${curIdx + 1} / ${TOOLS.length}`;
 
-  // Tier 2 Dropdown: 6 Flat Tools (Detail always stays underneath!)
-  dropdown.classList.toggle("on", app.toolMenuOpen);
-  dropdown.innerHTML = "";
-  if (app.toolMenuOpen) {
-    const list = document.createElement("div"); list.className = "nav-list";
-    TOOLS.filter(tool => tool.id !== app.activeTool).forEach(tool => {
-      const b = document.createElement("button");
-      b.className = "nav-row";
-      b.innerHTML = `<span>${tool.title}</span><span class="row-ind"></span>`;
-      b.addEventListener("click", () => {
-        app.activeTool = tool.id;
-        app.toolMenuOpen = false;
-        syncEditor();
-      });
-      list.appendChild(b);
+  // Tier 2 (3x2 Text Grid): All 6 Tools Directly Visible & Clickable
+  toolTabs.innerHTML = "";
+  TOOLS.forEach(tool => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tool-tab" + (tool.id === app.activeTool ? " on" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", tool.id === app.activeTool ? "true" : "false");
+    btn.innerHTML = `<span>${app.simpleMode ? tool.simpleShort : tool.short}</span><span class="row-ind"></span>`;
+    btn.addEventListener("click", () => {
+      app.activeTool = tool.id;
+      syncEditor();
     });
-    dropdown.appendChild(list);
-  }
+    btn.addEventListener("mouseenter", () => {
+      showTermBubble(btn, { pro: tool.title, simple: tool.simple, purpose: tool.purpose });
+    });
+    btn.addEventListener("mouseleave", hideTermBubble);
+    toolTabs.appendChild(btn);
+  });
 
   // Tier 3: Active Tool Detailed Controls (Always rendered below)
   body.innerHTML = "";
@@ -1369,15 +1568,15 @@ function renderRightInspector() {
     const lbl = document.createElement("div"); lbl.className = "filter-label"; lbl.textContent = "蒙版类型";
     body.appendChild(lbl);
     const mrow = document.createElement("div"); mrow.className = "chip-row";
-    [["none","关闭"],["linear","线性渐变"],["radial","径向聚光"],["sky","天空 AI"],["subject","主体 AI"]].forEach(([v, txt]) => {
+    [["none","关闭"],["brush","画笔"],["linear","线性渐变"],["radial","径向渐变"],["luma","亮度范围"],["color","颜色范围"]].forEach(([v, txt]) => {
       const b = document.createElement("button"); b.className = "chip" + (rec.maskType === v ? " on" : "");
       b.textContent = txt;
       b.addEventListener("click", () => { rec.maskType = v; scheduleRender(); renderRightInspector(); });
       mrow.appendChild(b);
     });
     body.appendChild(mrow);
-    body.appendChild(createParamRow({ id: "maskExp", pro: "局部曝光", en: "Mask Exp", simple: "选中区域明暗", purpose: "只压暗天空或只提亮主体，不影响画面其余部分", min: -100, max: 100, def: -35 }));
-    body.appendChild(createParamRow({ id: "maskTemp", pro: "局部色温", en: "Mask Temp", simple: "选中区域冷暖", purpose: "单独给天空加冷蓝，或给人物补暖光", min: -100, max: 100, def: 0 }));
+    body.appendChild(createParamRow({ id: "maskExp", pro: "局部曝光", en: "Mask Exp", simple: "选区明暗", purpose: "只调整画笔或渐变选区内的曝光，不影响画面其余部分", min: -100, max: 100, def: -35 }));
+    body.appendChild(createParamRow({ id: "maskTemp", pro: "局部色温", en: "Mask Temp", simple: "选区冷暖", purpose: "只调整选区内的冷暖色调", min: -100, max: 100, def: 0 }));
     return;
   }
 
@@ -1763,17 +1962,11 @@ function bindDragOrClick(handleEl, onClickFn) {
 // Tier 1 Header: ALWAYS collapses back to "工具" pill
 bindDragOrClick(inspectorHead, () => {
   app.panelCollapsed = true;
-  app.toolMenuOpen = false;
   syncEditor();
 });
 // Collapsed "工具" Pill: ALWAYS expands panel
 bindDragOrClick(inspectorPill, () => {
   app.panelCollapsed = false;
-  syncEditor();
-});
-// Tier 2 Switcher: ALWAYS toggles 6-tool list while keeping detail underneath
-document.getElementById("toolSwitcherBtn").addEventListener("click", () => {
-  app.toolMenuOpen = !app.toolMenuOpen;
   syncEditor();
 });
 
@@ -1796,7 +1989,7 @@ function bindResize(handleId, axisX, axisY) {
       inspectorDock.style.width = `${nw}px`;
     }
     if (axisY) {
-      const maxH = window.innerHeight - inspectorDock.getBoundingClientRect().top - 14;
+      const maxH = window.innerHeight - inspectorDock.getBoundingClientRect().top - 64;
       const nh = Math.max(140, Math.min(maxH, sh + (e.clientY - sy)));
       inspectorPanel.style.height = `${nh}px`;
     }
@@ -1863,6 +2056,7 @@ fileInput.addEventListener("change", (e) => {
     ASSETS.unshift({
       id, name: file.name, fmt: ["ARW","DNG","RAF","CR3","NEF"].includes(ext) ? "RAW" : ext === "HEIC" ? "HEIF" : "JPG",
       mp: Math.max(1, Math.round((img.width * img.height) / 1e6)),
+      dims: `${img.width}×${img.height}`, bytes: file.size || 0,
       time: "today", timeLabel: "刚刚", cam: "LOCAL", lens: `${img.width}×${img.height}`, scene: "alpine"
     });
     recipes[id] = DEFAULT_RECIPE();
@@ -1873,23 +2067,95 @@ fileInput.addEventListener("change", (e) => {
 });
 
 const modal = document.getElementById("exportModal");
-document.getElementById("exportBtn").addEventListener("click", () => modal.classList.add("on"));
+const exportCfg = { fmt: "jpg", quality: 92, lutSize: 33, scale: "orig", cs: "srgb" };
+function calcScaledDims(origW, origH, longEdge) {
+  if (!origW || !origH) return `${longEdge}px`;
+  if (!longEdge) return `${origW}×${origH}`;
+  const maxDim = Math.max(origW, origH);
+  if (maxDim <= longEdge) return `${origW}×${origH}`;
+  const r = longEdge / maxDim;
+  return `${Math.round(origW * r)}×${Math.round(origH * r)}`;
+}
+function syncExportModalUI() {
+  const fmtNames = {
+    jpg: "JPG · 常规有损压缩（推荐 90–92%）",
+    png: "PNG · 真无损（逐像素保留，体积较大）",
+    tiff: "TIFF · 16-bit 印刷级无损",
+    webp: "WebP · 现代高压缩比",
+    lut: ".cube · 3D LUT 调色滤镜"
+  };
+  document.getElementById("exportFmtHint").textContent = fmtNames[exportCfg.fmt] || "";
+  const isLut = exportCfg.fmt === "lut";
+  const hasQuality = exportCfg.fmt === "jpg" || exportCfg.fmt === "webp";
+  document.getElementById("exportQualitySection").style.display = hasQuality ? "block" : "none";
+  document.getElementById("exportLutSizeSection").style.display = isLut ? "block" : "none";
+  document.getElementById("exportScaleSection").style.display = isLut ? "none" : "block";
+  document.getElementById("exportColorSection").style.display = isLut ? "none" : "block";
+  document.getElementById("exportToggles").style.display = isLut ? "none" : "block";
+
+  const q = exportCfg.quality;
+  const qNote = q <= 80 ? "轻量分享" : q <= 94 ? "常规高画质（推荐）" : "极限有损（体积翻倍，肉眼差异极小）";
+  document.getElementById("exportQualityVal").textContent = `${q}% · ${qNote}`;
+
+  const a = curAsset();
+  const [ow, oh] = (a?.dims || "6000×4000").split("×").map(Number);
+  const labelMap = {
+    orig: `原图 (${calcScaledDims(ow, oh, 0)})`,
+    "4096": `4K (${calcScaledDims(ow, oh, 4096)})`,
+    "2048": `2K (${calcScaledDims(ow, oh, 2048)})`,
+    "1080": `1080P (${calcScaledDims(ow, oh, 1080)})`
+  };
+  document.querySelectorAll("#exportScaleChips .export-chip").forEach(ch => {
+    const k = ch.dataset.scale;
+    if (labelMap[k]) ch.textContent = labelMap[k];
+  });
+  document.getElementById("exportDimHint").textContent = labelMap[exportCfg.scale] || "原图尺寸";
+
+  const baseBytes = a?.bytes || 12_000_000;
+  const estMap = { jpg: baseBytes * 0.22 * (q / 92), png: baseBytes * 0.85, tiff: baseBytes * 1.6, webp: baseBytes * 0.14 * (q / 92), lut: exportCfg.lutSize === 65 ? 8_400_000 : 1_100_000 };
+  const scaleFactor = exportCfg.scale === "orig" || isLut ? 1 : (parseInt(exportCfg.scale, 10) / Math.max(ow || 6000, oh || 4000)) ** 2;
+  document.getElementById("confirmExportBtn").textContent = `开始导出（预计约 ${formatBytes(Math.max(120000, estMap[exportCfg.fmt] * Math.min(1, scaleFactor)))}）`;
+}
+document.getElementById("exportBtn").addEventListener("click", () => { syncExportModalUI(); modal.classList.add("on"); });
 document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("on"));
 modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("on"); });
-modal.querySelectorAll(".preset-item").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const kind = btn.dataset.export;
-    modal.classList.remove("on");
-    if (kind === "lut") return exportCubeLut();
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL(kind === "png" ? "image/png" : "image/jpeg", 0.92);
-    a.download = `WeAre_${curAsset().name.split(".")[0]}.${kind === "png" ? "png" : "jpg"}`;
-    a.click();
-    showToast("已导出成品（原片与参数保留）");
+
+function bindExportChips(groupId, key, attr) {
+  const wrap = document.getElementById(groupId);
+  wrap.querySelectorAll(".export-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      wrap.querySelectorAll(".export-chip").forEach(c => c.classList.remove("on"));
+      chip.classList.add("on");
+      exportCfg[key] = attr === "lutSize" ? parseInt(chip.dataset[attr], 10) : chip.dataset[attr];
+      syncExportModalUI();
+    });
   });
+}
+bindExportChips("exportFmtChips", "fmt", "fmt");
+bindExportChips("exportLutSizeChips", "lutSize", "lutSize");
+bindExportChips("exportScaleChips", "scale", "scale");
+bindExportChips("exportColorChips", "cs", "cs");
+document.getElementById("exportQualityRange").addEventListener("input", (e) => {
+  exportCfg.quality = parseInt(e.target.value, 10);
+  syncExportModalUI();
+});
+document.getElementById("confirmExportBtn").addEventListener("click", () => {
+  modal.classList.remove("on");
+  if (exportCfg.fmt === "lut") return exportCubeLut();
+  const mime = exportCfg.fmt === "png" ? "image/png" : exportCfg.fmt === "webp" ? "image/webp" : "image/jpeg";
+  const ext = exportCfg.fmt === "tiff" ? "tif" : exportCfg.fmt;
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL(mime, exportCfg.quality / 100);
+  a.download = `WeAre_${curAsset().name.split(".")[0]}_${exportCfg.cs}.${ext}`;
+  a.click();
+  showToast(`已导出 ${exportCfg.fmt.toUpperCase()}（${exportCfg.cs.toUpperCase()} · 原片与参数保留）`);
 });
 
 window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal.classList.contains("on")) {
+    modal.classList.remove("on");
+    return;
+  }
   if (app.page !== "editor") return;
   if (e.key === "Escape" || e.key === "0") setFitView();
   if (e.key === "=" || e.key === "+") setZoomScale(app.viewZoom + 0.2);

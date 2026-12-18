@@ -5657,9 +5657,12 @@ name = "weare-desktop"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "lightcraft-catalog",
  "lightcraft-codecs",
+ "lightcraft-color",
  "lightcraft-develop",
  "lightcraft-engine",
+ "lightcraft-geom",
  "lightcraft-gpu",
  "lightcraft-pipeline",
  "lightcraft-raster",

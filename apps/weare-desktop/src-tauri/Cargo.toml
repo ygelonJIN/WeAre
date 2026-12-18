@@ -18,7 +18,10 @@ pollster = { workspace = true }
 raw-window-handle = "0.6"
 
 lightcraft-engine = { workspace = true }
+lightcraft-catalog = { workspace = true }
 lightcraft-develop = { workspace = true }
+lightcraft-color = { workspace = true }
+lightcraft-geom = { workspace = true }
 lightcraft-pipeline = { workspace = true }
 lightcraft-gpu = { workspace = true }
 lightcraft-raster = { workspace = true }
