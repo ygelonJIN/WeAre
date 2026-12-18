@@ -1,0 +1,215 @@
+/* ==========================================================================
+   WeAre · GLOBAL DESIGN TOKENS
+   Style: Obsidian Liquid Glass (Pure Monochrome Platinum · Darkroom Edition)
+   Unified Geometry Language: 16px Surface · 10px Item · 999px Pill · 0px Photo
+   Zero External Network Dependencies · Ready for Tauri 2.0 (Desktop + Mobile)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark light;
+
+  /* ------------------------------------------------------------------------
+     1. Typography
+     ------------------------------------------------------------------------ */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14.5px;
+  --text-lg: 18px;
+
+  /* ------------------------------------------------------------------------
+     2. Unified Geometry System (Strict 3-Token Radius + 0px Optical Photo)
+     ------------------------------------------------------------------------ */
+  --r-surface: 16px;  /* All floating panels, modals, mobile bottom sheet (all 4 corners identical) */
+  --r-item: 10px;     /* All inner cards, LUT items, histogram box, purpose bubble, swatches */
+  --r-pill: 999px;    /* Top & bottom floating capsules, segmented controls, buttons, tracks */
+  --r-photo: 0px;     /* Photographs always keep sharp optical edges */
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+
+  --blur-panel: saturate(180%) blur(34px);
+  --blur-tip: saturate(190%) blur(28px);
+
+  /* Layout Metrics (Symmetric Equal-Width Sidebars) */
+  --sidebar-w: 244px;
+  --float-inset: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ------------------------------------------------------------------------
+     3. Dark Obsidian Darkroom Defaults (Color-Neutral Monochrome)
+     ------------------------------------------------------------------------ */
+  --stage-bg: #0b0c10;
+  --stage-grid: rgba(255, 255, 255, 0.042);
+
+  /* Liquid Glass Surfaces */
+  --glass-panel: rgba(18, 19, 24, 0.78);
+  --glass-bubble: rgba(24, 26, 33, 0.92);
+  --glass-card: rgba(255, 255, 255, 0.042);
+  --glass-hover: rgba(255, 255, 255, 0.072);
+  --glass-pill: rgba(255, 255, 255, 0.075);
+  --glass-pill-on-bg: rgba(255, 255, 255, 0.94);
+  --glass-pill-on-fg: #0d0e12;
+  --glass-well: rgba(255, 255, 255, 0.055);
+
+  /* 0.5px Specular Glass Rims & Dividers */
+  --rim-outer: rgba(255, 255, 255, 0.13);
+  --rim-top: rgba(255, 255, 255, 0.24);
+  --rim-card: rgba(255, 255, 255, 0.085);
+  --divider: rgba(255, 255, 255, 0.08);
+
+  --shadow-panel:
+    0 28px 72px -12px rgba(0, 0, 0, 0.72),
+    0 8px 24px -6px rgba(0, 0, 0, 0.45),
+    0 0 0 0.5px var(--rim-outer),
+    inset 0 0.5px 0 var(--rim-top);
+
+  --shadow-float:
+    0 16px 42px -8px rgba(0, 0, 0, 0.65),
+    0 0 0 0.5px var(--rim-outer),
+    inset 0 0.5px 0 var(--rim-top);
+
+  --shadow-photo:
+    0 18px 48px -12px rgba(0, 0, 0, 0.62),
+    0 0 0 0.5px rgba(255, 255, 255, 0.10);
+
+  /* Monochrome Platinum Ink Hierarchy */
+  --ink-1: rgba(255, 255, 255, 0.94);
+  --ink-2: rgba(255, 255, 255, 0.56);
+  --ink-3: rgba(255, 255, 255, 0.32);
+
+  --viz-solid: #ffffff;
+  --viz-empty: rgba(255, 255, 255, 0.055);
+  --warn: rgba(255, 196, 107, 0.92);
+
+  /* ------------------------------------------------------------------------
+     4. WeAre Camera & Studio Specific Tokens
+     ------------------------------------------------------------------------ */
+  --slider-track: rgba(255, 255, 255, 0.12);
+  --slider-thumb: #ffffff;
+  --slider-thumb-ring: rgba(0, 0, 0, 0.48);
+  --slider-zero-tick: rgba(255, 255, 255, 0.28);
+
+  /* Dual-Terminology Text & Speech Bubble */
+  --term-simple-ink: #ffffff;
+  --term-purpose-ink: rgba(255, 255, 255, 0.78);
+
+  /* Low-Saturation Optical Histogram Channels */
+  --hist-luma: rgba(255, 255, 255, 0.30);
+  --hist-r: rgba(235, 95, 95, 0.42);
+  --hist-g: rgba(95, 210, 140, 0.38);
+  --hist-b: rgba(105, 155, 245, 0.44);
+}
+
+/* --------------------------------------------------------------------------
+   Light Platinum Glass Theme
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  --stage-bg: #e4e7ef;
+  --stage-grid: rgba(15, 23, 42, 0.055);
+
+  --glass-panel: rgba(250, 251, 253, 0.82);
+  --glass-bubble: rgba(255, 255, 255, 0.94);
+  --glass-card: rgba(255, 255, 255, 0.68);
+  --glass-hover: rgba(15, 23, 42, 0.05);
+  --glass-pill: rgba(15, 23, 42, 0.065);
+  --glass-pill-on-bg: #14161c;
+  --glass-pill-on-fg: #ffffff;
+  --glass-well: rgba(15, 23, 42, 0.055);
+
+  --rim-outer: rgba(15, 23, 42, 0.11);
+  --rim-top: rgba(255, 255, 255, 0.96);
+  --rim-card: rgba(15, 23, 42, 0.08);
+  --divider: rgba(15, 23, 42, 0.085);
+
+  --shadow-panel:
+    0 24px 64px -14px rgba(15, 23, 42, 0.16),
+    0 8px 22px -6px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px var(--rim-outer),
+    inset 0 0.5px 0 var(--rim-top);
+
+  --shadow-float:
+    0 14px 36px -8px rgba(15, 23, 42, 0.18),
+    0 0 0 0.5px var(--rim-outer),
+    inset 0 0.5px 0 var(--rim-top);
+
+  --shadow-photo:
+    0 10px 26px -8px rgba(15, 23, 42, 0.14),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08);
+
+  --ink-1: rgba(15, 18, 26, 0.92);
+  --ink-2: rgba(15, 18, 26, 0.54);
+  --ink-3: rgba(15, 18, 26, 0.34);
+
+  --viz-solid: #16181f;
+  --viz-empty: rgba(15, 18, 26, 0.06);
+  --warn: #b45309;
+
+  --slider-track: rgba(15, 23, 42, 0.14);
+  --slider-thumb: #14161c;
+  --slider-thumb-ring: rgba(255, 255, 255, 0.92);
+  --slider-zero-tick: rgba(15, 23, 42, 0.25);
+
+  --term-simple-ink: #0f121a;
+  --term-purpose-ink: rgba(15, 18, 26, 0.74);
+
+  --hist-luma: rgba(15, 18, 26, 0.24);
+  --hist-r: rgba(210, 62, 62, 0.42);
+  --hist-g: rgba(38, 158, 92, 0.38);
+  --hist-b: rgba(54, 112, 224, 0.42);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --stage-bg: #e4e7ef;
+    --stage-grid: rgba(15, 23, 42, 0.055);
+    --glass-panel: rgba(250, 251, 253, 0.82);
+    --glass-bubble: rgba(255, 255, 255, 0.94);
+    --glass-card: rgba(255, 255, 255, 0.68);
+    --glass-hover: rgba(15, 23, 42, 0.05);
+    --glass-pill: rgba(15, 23, 42, 0.065);
+    --glass-pill-on-bg: #14161c;
+    --glass-pill-on-fg: #ffffff;
+    --glass-well: rgba(15, 23, 42, 0.055);
+    --rim-outer: rgba(15, 23, 42, 0.11);
+    --rim-top: rgba(255, 255, 255, 0.96);
+    --rim-card: rgba(15, 23, 42, 0.08);
+    --divider: rgba(15, 23, 42, 0.085);
+    --shadow-panel:
+      0 24px 64px -14px rgba(15, 23, 42, 0.16),
+      0 8px 22px -6px rgba(15, 23, 42, 0.08),
+      0 0 0 0.5px var(--rim-outer),
+      inset 0 0.5px 0 var(--rim-top);
+    --shadow-float:
+      0 14px 36px -8px rgba(15, 23, 42, 0.18),
+      0 0 0 0.5px var(--rim-outer),
+      inset 0 0.5px 0 var(--rim-top);
+    --shadow-photo:
+      0 10px 26px -8px rgba(15, 23, 42, 0.14),
+      0 0 0 0.5px rgba(15, 23, 42, 0.08);
+    --ink-1: rgba(15, 18, 26, 0.92);
+    --ink-2: rgba(15, 18, 26, 0.54);
+    --ink-3: rgba(15, 18, 26, 0.34);
+    --viz-solid: #16181f;
+    --viz-empty: rgba(15, 18, 26, 0.06);
+    --warn: #b45309;
+    --slider-track: rgba(15, 23, 42, 0.14);
+    --slider-thumb: #14161c;
+    --slider-thumb-ring: rgba(255, 255, 255, 0.92);
+    --slider-zero-tick: rgba(15, 23, 42, 0.25);
+    --term-simple-ink: #0f121a;
+    --term-purpose-ink: rgba(15, 18, 26, 0.74);
+    --hist-luma: rgba(15, 18, 26, 0.24);
+    --hist-r: rgba(210, 62, 62, 0.42);
+    --hist-g: rgba(38, 158, 92, 0.38);
+    --hist-b: rgba(54, 112, 224, 0.42);
+  }
+}
